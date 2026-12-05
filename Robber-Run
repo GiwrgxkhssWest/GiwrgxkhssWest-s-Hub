@@ -1,0 +1,1004 @@
+--// ============================================================================
+--// GiwrgxkhssWest's Hub | Complete Single-File Script (OasisUI v1.9.1)
+--// Target Game: Robber Run | Safe Studio & Executor Compatible
+--// ============================================================================
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+local Lighting = game:GetService("Lighting")
+local HttpService = game:GetService("HttpService")
+local MarketplaceService = game:GetService("MarketplaceService")
+
+local LocalPlayer = Players.LocalPlayer
+
+--// 1. Load OasisUI v1.9.1 (local ModuleScript if present, otherwise remote)
+local localOasis = (typeof(script) == "Instance") and (script:FindFirstChild("OasisUI") or (script.Parent and script.Parent:FindFirstChild("OasisUI")))
+local OasisUI = localOasis and require(localOasis) or loadstring(game:HttpGet("https://raw.githubusercontent.com/Mold53/OasisUI/v1.9.1/dist/OasisUI.lua"))()
+
+--// 2. Centralized State & Configuration
+local HubInfo = {
+    Name = "GiwrgxkhssWest's Hub",
+    Subtitle = "Robber Run | Premium Script Hub",
+    Version = "1.0.0",
+    FrameworkVersion = "1.9.1",
+    Folder = "GiwrgxkhssWestHub",
+}
+
+local State = {
+    ESP = {
+        Enabled = false,
+        TargetTestDummies = true,
+        Names = true,
+        DisplayName = false,
+        Username = true,
+        Distance = true,
+        Boxes = true,
+        CornerBoxes = false,
+        Health = true,
+        HealthBars = true,
+        HealthPercent = true,
+        Tracers = false,
+        Skeleton = false,
+        HeadCircles = false,
+        Equipment = false,
+        Status = true,
+        TeamCheck = false,
+        ShowTeammates = true,
+        HighlightPlayers = true,
+        Rainbow = false,
+        Style = "2D Box",
+        MaxDistance = 500,
+        TextSize = 13,
+        Transparency = 0.15,
+        RefreshInterval = 0.03,
+        Colors = {
+            ESP = Color3.fromRGB(96, 165, 250),
+            Text = Color3.fromRGB(240, 244, 255),
+            Box = Color3.fromRGB(139, 92, 246),
+            Skeleton = Color3.fromRGB(167, 139, 250),
+            Tracer = Color3.fromRGB(96, 165, 250),
+        },
+    },
+    Combat = {
+        AimbotEnabled = false,
+        AimKey = Enum.KeyCode.E,
+        AimMode = "Hold",
+        TargetSelection = "Nearest to Crosshair",
+        TargetPart = "Head",
+        FOV = 120,
+        ShowFOV = true,
+        FOVColor = Color3.fromRGB(96, 165, 250),
+        Smoothness = 0.25,
+        Prediction = false,
+        PredictionAmount = 0.12,
+        MaxDistance = 350,
+        VisibilityCheck = true,
+        TeamCheck = false,
+        AimAssist = false,
+        AimAssistStrength = 0.15,
+        RecoilPreview = false,
+        Sensitivity = 1.0,
+        TargetLockIndicator = true,
+        CrosshairEnabled = false,
+        CrosshairSize = 12,
+        CrosshairColor = Color3.fromRGB(139, 92, 246),
+        CrosshairOpacity = 0.9,
+    },
+    Player = {
+        WalkSpeed = 16,
+        JumpPower = 50,
+        FieldOfView = 70,
+        ApplyMovement = false,
+    },
+    World = {
+        HighlightObjects = false,
+        ShowObjectDistance = true,
+        Ambient = Color3.fromRGB(120, 130, 160),
+        Brightness = 2,
+        ClockTime = 14,
+        ApplyLighting = false,
+    },
+    Misc = {
+        Notifications = true,
+        Watermark = true,
+        KeybindList = true,
+        HUDPanel = false,
+        InterfaceScale = 1.0,
+        InterfaceTransparency = 0.08,
+        CustomUsername = LocalPlayer and LocalPlayer.Name or "Player",
+    },
+    Settings = {
+        Theme = "Sapphire",
+        AccentColor = Color3.fromRGB(99, 102, 241),
+        Font = "Nunito",
+        WindowTransparency = 0.06,
+        CornerRadius = 10,
+    },
+}
+
+local function notify(title, content, nType)
+    if not State.Misc.Notifications then
+        return
+    end
+    pcall(function()
+        OasisUI:Notify({
+            Title = title,
+            Content = content,
+            Type = nType or "Info",
+            Icon = "sparkles",
+            Duration = 3,
+        })
+    end)
+end
+
+--// Config JSON Helpers
+local function serializeValue(val)
+    if typeof(val) == "Color3" then
+        return { __type = "Color3", r = val.R, g = val.G, b = val.B }
+    elseif typeof(val) == "EnumItem" then
+        return { __type = "EnumItem", enumType = tostring(val.EnumType), name = val.Name }
+    elseif type(val) == "table" then
+        local out = {}
+        for k, v in pairs(val) do
+            out[k] = serializeValue(v)
+        end
+        return out
+    end
+    return val
+end
+
+local function deserializeValue(val)
+    if type(val) == "table" then
+        if val.__type == "Color3" then
+            return Color3.new(val.r, val.g, val.b)
+        elseif val.__type == "EnumItem" then
+            local ok, enumObj = pcall(function()
+                return Enum[val.enumType:gsub("Enum.", "")]
+            end)
+            if ok and enumObj and enumObj[val.name] then
+                return enumObj[val.name]
+            end
+            return nil
+        else
+            local out = {}
+            for k, v in pairs(val) do
+                out[k] = deserializeValue(v)
+            end
+            return out
+        end
+    end
+    return val
+end
+
+local function exportConfigJSON()
+    local ok, encoded = pcall(function()
+        return HttpService:JSONEncode(serializeValue(State))
+    end)
+    return ok and encoded or ""
+end
+
+local function importConfigJSON(jsonString)
+    if type(jsonString) ~= "string" or jsonString == "" then
+        return false, "Empty configuration string"
+    end
+    local ok, decoded = pcall(function()
+        return HttpService:JSONDecode(jsonString)
+    end)
+    if not ok or type(decoded) ~= "table" then
+        return false, "Invalid JSON format"
+    end
+    local restored = deserializeValue(decoded)
+    for sectionName, sectionData in pairs(restored) do
+        if type(State[sectionName]) == "table" and type(sectionData) == "table" then
+            for k, v in pairs(sectionData) do
+                if v ~= nil then
+                    State[sectionName][k] = v
+                end
+            end
+        end
+    end
+    return true, "Configuration imported"
+end
+
+--// 3. Clean Professional ESP System
+local ESP = { Entries = {}, Connections = {}, LastUpdate = 0 }
+ESP.Folder = Instance.new("Folder")
+ESP.Folder.Name = "GiwrgxkhssWest_ESP"
+ESP.ScreenGui = Instance.new("ScreenGui")
+ESP.ScreenGui.Name = "GiwrgxkhssWest_ESP2D"
+ESP.ScreenGui.IgnoreGuiInset = true
+ESP.ScreenGui.ResetOnSpawn = false
+do
+    local ok = pcall(function()
+        ESP.Folder.Parent = game:GetService("CoreGui")
+        ESP.ScreenGui.Parent = game:GetService("CoreGui")
+    end)
+    if not ok and LocalPlayer then
+        local pg = LocalPlayer:WaitForChild("PlayerGui", 5)
+        if pg then
+            ESP.Folder.Parent = pg
+            ESP.ScreenGui.Parent = pg
+        end
+    end
+end
+
+function ESP:IsTeammate(model)
+    local p = Players:GetPlayerFromCharacter(model)
+    if not p or not LocalPlayer then return false end
+    return LocalPlayer.Team ~= nil and p.Team == LocalPlayer.Team
+end
+
+function ESP:GetToolName(model)
+    for _, child in ipairs(model:GetChildren()) do
+        if child:IsA("Tool") then return child.Name end
+    end
+    return "None"
+end
+
+function ESP:CreateEntry(model)
+    if self.Entries[model] or (LocalPlayer and model == LocalPlayer.Character) then return end
+    local hum = model:FindFirstChildOfClass("Humanoid")
+    local root = model:FindFirstChild("HumanoidRootPart") or model:FindFirstChild("Torso") or model:FindFirstChild("UpperTorso")
+    if not hum or not root then return end
+
+    local hl = Instance.new("Highlight")
+    hl.Adornee = model
+    hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+    hl.Enabled = false
+    hl.Parent = self.Folder
+
+    local box2D = Instance.new("Frame")
+    box2D.BackgroundTransparency = 1
+    box2D.Visible = false
+    box2D.Parent = self.ScreenGui
+    local boxStroke = Instance.new("UIStroke", box2D)
+    boxStroke.Thickness = 1
+
+    local nameLabel = Instance.new("TextLabel")
+    nameLabel.BackgroundTransparency = 1
+    nameLabel.AnchorPoint = Vector2.new(0.5, 1)
+    nameLabel.Size = UDim2.fromOffset(200, 16)
+    nameLabel.Font = Enum.Font.SourceSansSemibold
+    nameLabel.TextSize = 13
+    nameLabel.TextColor3 = Color3.new(1, 1, 1)
+    nameLabel.TextStrokeTransparency = 0.2
+    nameLabel.Visible = false
+    nameLabel.Parent = self.ScreenGui
+
+    local infoLabel = Instance.new("TextLabel")
+    infoLabel.BackgroundTransparency = 1
+    infoLabel.AnchorPoint = Vector2.new(0.5, 0)
+    infoLabel.Size = UDim2.fromOffset(200, 28)
+    infoLabel.Font = Enum.Font.SourceSans
+    infoLabel.TextSize = 12
+    infoLabel.TextColor3 = Color3.fromRGB(220, 220, 220)
+    infoLabel.TextStrokeTransparency = 0.25
+    infoLabel.TextYAlignment = Enum.TextYAlignment.Top
+    infoLabel.Visible = false
+    infoLabel.Parent = self.ScreenGui
+
+    local hpBg = Instance.new("Frame")
+    hpBg.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+    hpBg.BorderSizePixel = 1
+    hpBg.BorderColor3 = Color3.new(0, 0, 0)
+    hpBg.Visible = false
+    hpBg.Parent = self.ScreenGui
+
+    local hpFill = Instance.new("Frame")
+    hpFill.AnchorPoint = Vector2.new(0, 1)
+    hpFill.Position = UDim2.fromScale(0, 1)
+    hpFill.Size = UDim2.fromScale(1, 1)
+    hpFill.BorderSizePixel = 0
+    hpFill.Parent = hpBg
+
+    local tracer = Instance.new("Frame")
+    tracer.AnchorPoint = Vector2.new(0.5, 0.5)
+    tracer.BorderSizePixel = 0
+    tracer.Visible = false
+    tracer.Parent = self.ScreenGui
+
+    self.Entries[model] = {
+        Model = model, Humanoid = hum, Root = root,
+        Highlight = hl, Box2D = box2D, BoxStroke = boxStroke,
+        NameLabel = nameLabel, InfoLabel = infoLabel,
+        HealthBg = hpBg, HealthFill = hpFill, Tracer = tracer,
+    }
+end
+
+function ESP:RemoveEntry(model)
+    local e = self.Entries[model]
+    if not e then return end
+    if e.Highlight then e.Highlight:Destroy() end
+    if e.Box2D then e.Box2D:Destroy() end
+    if e.NameLabel then e.NameLabel:Destroy() end
+    if e.InfoLabel then e.InfoLabel:Destroy() end
+    if e.HealthBg then e.HealthBg:Destroy() end
+    if e.Tracer then e.Tracer:Destroy() end
+    self.Entries[model] = nil
+end
+
+function ESP:HideEntry(e)
+    e.Highlight.Enabled = false
+    e.Box2D.Visible = false
+    e.NameLabel.Visible = false
+    e.InfoLabel.Visible = false
+    e.HealthBg.Visible = false
+    e.Tracer.Visible = false
+end
+
+function ESP:Update()
+    local cfg = State.ESP
+    local cam = Workspace.CurrentCamera
+    local camPos = cam and cam.CFrame.Position or Vector3.zero
+    local rainbow = cfg.Rainbow and Color3.fromHSV((os.clock() * 0.25) % 1, 0.75, 1) or nil
+
+    for model, e in pairs(self.Entries) do
+        if not model or not model.Parent or not e.Root or not e.Root.Parent or not e.Humanoid or e.Humanoid.Health <= 0 then
+            self:RemoveEntry(model)
+            continue
+        end
+
+        if not cfg.Enabled then
+            self:HideEntry(e)
+            continue
+        end
+
+        local isPlayer = Players:GetPlayerFromCharacter(model) ~= nil
+        if not isPlayer and not cfg.TargetTestDummies then
+            self:HideEntry(e)
+            continue
+        end
+
+        local isTeammate = self:IsTeammate(model)
+        if cfg.TeamCheck and isTeammate and not cfg.ShowTeammates then
+            self:HideEntry(e)
+            continue
+        end
+
+        local dist = (e.Root.Position - camPos).Magnitude
+        if dist > (cfg.MaxDistance or 500) then
+            self:HideEntry(e)
+            continue
+        end
+
+        e.Highlight.Enabled = cfg.HighlightPlayers
+        if cfg.HighlightPlayers then
+            e.Highlight.FillColor = rainbow or cfg.Colors.ESP
+            e.Highlight.OutlineColor = rainbow or cfg.Colors.Box
+            e.Highlight.FillTransparency = math.clamp(0.5 + (cfg.Transparency or 0.15) * 0.4, 0, 1)
+            e.Highlight.OutlineTransparency = math.clamp(cfg.Transparency or 0.15, 0, 1)
+        end
+
+        if not cam then
+            self:HideEntry(e)
+            continue
+        end
+
+        local rootPos, onScreen = cam:WorldToViewportPoint(e.Root.Position)
+        if not onScreen or rootPos.Z <= 0 then
+            e.Box2D.Visible = false
+            e.NameLabel.Visible = false
+            e.InfoLabel.Visible = false
+            e.HealthBg.Visible = false
+            e.Tracer.Visible = false
+            continue
+        end
+
+        local scale = math.clamp(1000 / rootPos.Z, 18, 260)
+        local w, h = scale * 0.62, scale
+        local left, top = rootPos.X - w / 2, rootPos.Y - h / 2
+
+        e.Box2D.Visible = cfg.Boxes and cfg.Style ~= "Highlight Only"
+        e.Box2D.Position = UDim2.fromOffset(left, top)
+        e.Box2D.Size = UDim2.fromOffset(w, h)
+        e.BoxStroke.Color = rainbow or cfg.Colors.Box
+
+        local pObj = Players:GetPlayerFromCharacter(model)
+        if cfg.Names then
+            e.NameLabel.Visible = true
+            e.NameLabel.Position = UDim2.fromOffset(rootPos.X, top - 2)
+            e.NameLabel.TextSize = cfg.TextSize or 13
+            e.NameLabel.TextColor3 = rainbow or cfg.Colors.Text
+            if pObj then
+                e.NameLabel.Text = (cfg.DisplayName and not cfg.Username) and pObj.DisplayName or pObj.Name
+            else
+                e.NameLabel.Text = model.Name
+            end
+        else
+            e.NameLabel.Visible = false
+        end
+
+        local hp = math.floor(e.Humanoid.Health)
+        local maxHp = math.max(1, math.floor(e.Humanoid.MaxHealth))
+        local pct = math.clamp(hp / maxHp, 0, 1)
+
+        if cfg.HealthBars then
+            e.HealthBg.Visible = true
+            e.HealthBg.Position = UDim2.fromOffset(left - 6, top)
+            e.HealthBg.Size = UDim2.fromOffset(3, h)
+            e.HealthFill.Size = UDim2.fromScale(1, pct)
+            e.HealthFill.BackgroundColor3 = Color3.fromHSV(pct * 0.33, 0.85, 0.95)
+        else
+            e.HealthBg.Visible = false
+        end
+
+        local subLines = {}
+        if cfg.Distance then table.insert(subLines, string.format("%dm", math.floor(dist))) end
+        if cfg.Health then table.insert(subLines, cfg.HealthPercent and string.format("%d%%", math.floor(pct * 100)) or string.format("%d/%d", hp, maxHp)) end
+        if cfg.Equipment then table.insert(subLines, self:GetToolName(model)) end
+
+        if #subLines > 0 then
+            e.InfoLabel.Visible = true
+            e.InfoLabel.Position = UDim2.fromOffset(rootPos.X, top + h + 2)
+            e.InfoLabel.Text = table.concat(subLines, " | ")
+            e.InfoLabel.TextSize = math.max(10, (cfg.TextSize or 13) - 1)
+        else
+            e.InfoLabel.Visible = false
+        end
+
+        if cfg.Tracers then
+            local origin = Vector2.new(cam.ViewportSize.X / 2, cam.ViewportSize.Y)
+            local target = Vector2.new(rootPos.X, top + h)
+            local diff = target - origin
+            e.Tracer.Visible = true
+            e.Tracer.Position = UDim2.fromOffset((origin.X + target.X) / 2, (origin.Y + target.Y) / 2)
+            e.Tracer.Size = UDim2.fromOffset(diff.Magnitude, 1)
+            e.Tracer.Rotation = math.deg(math.atan2(diff.Y, diff.X))
+            e.Tracer.BackgroundColor3 = rainbow or cfg.Colors.Tracer
+        else
+            e.Tracer.Visible = false
+        end
+    end
+end
+
+for _, obj in ipairs(Workspace:GetDescendants()) do
+    if obj:IsA("Model") and obj:FindFirstChildOfClass("Humanoid") then
+        ESP:CreateEntry(obj)
+    end
+end
+table.insert(ESP.Connections, Workspace.DescendantAdded:Connect(function(obj)
+    if obj:IsA("Humanoid") and obj.Parent and obj.Parent:IsA("Model") then
+        task.defer(function()
+            if obj.Parent then ESP:CreateEntry(obj.Parent) end
+        end)
+    end
+end))
+table.insert(ESP.Connections, Workspace.DescendantRemoving:Connect(function(obj)
+    if ESP.Entries[obj] then ESP:RemoveEntry(obj) end
+end))
+
+--// 4. Internal Combat System
+local Combat = { Connections = {}, CurrentTarget = nil, ToggleActive = false }
+Combat.Gui = Instance.new("ScreenGui")
+Combat.Gui.Name = "GiwrgxkhssWest_CombatOverlay"
+Combat.Gui.IgnoreGuiInset = true
+Combat.Gui.ResetOnSpawn = false
+do
+    local ok = pcall(function()
+        Combat.Gui.Parent = game:GetService("CoreGui")
+    end)
+    if not ok and LocalPlayer then
+        local pg = LocalPlayer:WaitForChild("PlayerGui", 5)
+        if pg then Combat.Gui.Parent = pg end
+    end
+end
+
+Combat.FOVFrame = Instance.new("Frame")
+Combat.FOVFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+Combat.FOVFrame.Position = UDim2.fromScale(0.5, 0.5)
+Combat.FOVFrame.Size = UDim2.fromOffset(240, 240)
+Combat.FOVFrame.BackgroundTransparency = 1
+Combat.FOVFrame.Visible = false
+Combat.FOVFrame.Parent = Combat.Gui
+Instance.new("UICorner", Combat.FOVFrame).CornerRadius = UDim.new(1, 0)
+Combat.FOVStroke = Instance.new("UIStroke", Combat.FOVFrame)
+Combat.FOVStroke.Thickness = 1.5
+Combat.FOVStroke.Transparency = 0.25
+
+Combat.CrosshairFrame = Instance.new("Frame")
+Combat.CrosshairFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+Combat.CrosshairFrame.Position = UDim2.fromScale(0.5, 0.5)
+Combat.CrosshairFrame.Size = UDim2.fromOffset(40, 40)
+Combat.CrosshairFrame.BackgroundTransparency = 1
+Combat.CrosshairFrame.Visible = false
+Combat.CrosshairFrame.Parent = Combat.Gui
+Combat.CrosshairLines = {}
+for i = 1, 4 do
+    local line = Instance.new("Frame", Combat.CrosshairFrame)
+    line.AnchorPoint = Vector2.new(0.5, 0.5)
+    line.BorderSizePixel = 0
+    table.insert(Combat.CrosshairLines, line)
+end
+
+Combat.LockFrame = Instance.new("Frame")
+Combat.LockFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+Combat.LockFrame.Size = UDim2.fromOffset(18, 18)
+Combat.LockFrame.Rotation = 45
+Combat.LockFrame.BackgroundTransparency = 1
+Combat.LockFrame.Visible = false
+Combat.LockFrame.Parent = Combat.Gui
+Combat.LockStroke = Instance.new("UIStroke", Combat.LockFrame)
+Combat.LockStroke.Thickness = 2
+Combat.LockStroke.Color = Color3.fromRGB(244, 63, 94)
+
+function Combat:IsVisible(targetPart, model)
+    local cam = Workspace.CurrentCamera
+    if not cam then return false end
+    local params = RaycastParams.new()
+    params.FilterType = Enum.RaycastFilterType.Exclude
+    params.FilterDescendantsInstances = { LocalPlayer and LocalPlayer.Character, cam }
+    params.IgnoreWater = true
+    local res = Workspace:Raycast(cam.CFrame.Position, targetPart.Position - cam.CFrame.Position, params)
+    if not res then return true end
+    if res.Instance and res.Instance:IsDescendantOf(model) then return true end
+    if res.Instance and (not res.Instance.CanCollide or res.Instance.Transparency >= 0.8) then return true end
+    return false
+end
+
+function Combat:FindTarget()
+    local cfg = State.Combat
+    local cam = Workspace.CurrentCamera
+    if not cam then return nil, nil end
+    local center = cam.ViewportSize / 2
+    local bestModel, bestPart, bestScore = nil, nil, math.huge
+
+    local candidates = {}
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if plr ~= LocalPlayer and plr.Character then
+            table.insert(candidates, plr.Character)
+        end
+    end
+    for obj, _ in pairs(ESP.Entries) do
+        if obj and obj.Parent and not Players:GetPlayerFromCharacter(obj) then
+            table.insert(candidates, obj)
+        end
+    end
+
+    for _, obj in ipairs(candidates) do
+        local hum = obj:FindFirstChildOfClass("Humanoid")
+        if hum and hum.Health > 0 then
+            if cfg.TeamCheck and ESP:IsTeammate(obj) then continue end
+            local part = obj:FindFirstChild(cfg.TargetPart) or obj:FindFirstChild("Head") or obj:FindFirstChild("HumanoidRootPart")
+            if part and part:IsA("BasePart") then
+                local wDist = (part.Position - cam.CFrame.Position).Magnitude
+                if wDist <= (cfg.MaxDistance or 350) then
+                    local sPos, onScreen = cam:WorldToViewportPoint(part.Position)
+                    if onScreen and sPos.Z > 0 then
+                        local fDist = (Vector2.new(sPos.X, sPos.Y) - center).Magnitude
+                        if fDist <= (cfg.FOV or 120) and (not cfg.VisibilityCheck or self:IsVisible(part, obj)) then
+                            local score = (cfg.TargetSelection == "Closest Distance") and wDist or fDist
+                            if score < bestScore then
+                                bestScore, bestModel, bestPart = score, obj, part
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return bestModel, bestPart
+end
+
+local function isKeyCode(val)
+    return typeof(val) == "EnumItem" and tostring(val.EnumType) == "Enum.KeyCode"
+end
+
+table.insert(Combat.Connections, UserInputService.InputBegan:Connect(function(input, gp)
+    local aimKey = State.Combat.AimKey
+    if not gp and isKeyCode(aimKey) and input.KeyCode == aimKey and State.Combat.AimMode == "Toggle" then
+        Combat.ToggleActive = not Combat.ToggleActive
+    end
+end))
+
+--// 5. Player & World Utilities
+local OriginalLighting = {
+    Ambient = Lighting.Ambient,
+    Brightness = Lighting.Brightness,
+    ClockTime = Lighting.ClockTime,
+}
+local WorldHighlights = {}
+
+local function applyMovement()
+    local char = LocalPlayer and LocalPlayer.Character
+    if char then
+        local hum = char:FindFirstChildOfClass("Humanoid")
+        if hum then
+            hum.WalkSpeed = State.Player.WalkSpeed
+            hum.UseJumpPower = true
+            hum.JumpPower = State.Player.JumpPower
+        end
+    end
+    if Workspace.CurrentCamera then
+        Workspace.CurrentCamera.FieldOfView = State.Player.FieldOfView
+    end
+end
+
+local function applyLighting()
+    if not State.World.ApplyLighting then return end
+    Lighting.Ambient = State.World.Ambient
+    Lighting.Brightness = State.World.Brightness
+    Lighting.ClockTime = State.World.ClockTime
+end
+
+local function restoreLighting()
+    Lighting.Ambient = OriginalLighting.Ambient
+    Lighting.Brightness = OriginalLighting.Brightness
+    Lighting.ClockTime = OriginalLighting.ClockTime
+end
+
+local function toggleObjectHighlights(enabled)
+    for _, hl in ipairs(WorldHighlights) do
+        if hl and hl.Parent then hl:Destroy() end
+    end
+    table.clear(WorldHighlights)
+    if not enabled then return end
+    for _, obj in ipairs(Workspace:GetDescendants()) do
+        if obj:IsA("ProximityPrompt") or obj:IsA("ClickDetector") then
+            local target = obj.Parent
+            if target and (target:IsA("BasePart") or target:IsA("Model")) then
+                local hl = Instance.new("Highlight", target)
+                hl.FillColor = Color3.fromRGB(96, 165, 250)
+                hl.OutlineColor = Color3.fromRGB(139, 92, 246)
+                hl.FillTransparency = 0.6
+                table.insert(WorldHighlights, hl)
+            end
+        end
+    end
+end
+
+--// 6. Dynamic Game & Avatar Info
+local gameName = "Robber Run"
+pcall(function()
+    if game.PlaceId and game.PlaceId > 0 then
+        local info = MarketplaceService:GetProductInfo(game.PlaceId)
+        if info and info.Name then gameName = info.Name end
+    end
+end)
+
+local avatarUrl = ""
+pcall(function()
+    if LocalPlayer then
+        avatarUrl = Players:GetUserThumbnailAsync(LocalPlayer.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150)
+    end
+end)
+
+local function shortJobId()
+    local jid = game.JobId
+    return (jid and jid ~= "") and (string.sub(jid, 1, 8) .. "...") or "Studio-Local"
+end
+
+--// 7. Create OasisUI Window
+local Window = OasisUI:CreateWindow({
+    Title = HubInfo.Name,
+    Subtitle = HubInfo.Subtitle,
+    Icon = "sparkles",
+    Folder = HubInfo.Folder,
+    Size = UDim2.fromOffset(800, 540),
+    MinSize = Vector2.new(560, 380),
+    SidebarWidth = 170,
+    ToggleKey = Enum.KeyCode.RightShift,
+    Theme = "Sapphire",
+    ThemeOverrides = {
+        Accent = Color3.fromRGB(99, 102, 241),
+        Background = Color3.fromRGB(11, 15, 26),
+    },
+    Profile = {
+        Name = LocalPlayer and LocalPlayer.Name or "Playername",
+        Subtitle = "Standard Access",
+        Avatar = avatarUrl,
+    },
+})
+
+--// TAB 1: HOME
+local HomeTab = Window:Tab({ Title = "Home", Icon = "home", Columns = 2 })
+local WelcomeSec = HomeTab:Section({ Title = "Welcome" })
+WelcomeSec:Paragraph({
+    Title = "GiwrgxkhssWest's Hub",
+    Content = "Welcome to your Robber Run testing environment.\nProfile: " .. (LocalPlayer and LocalPlayer.Name or "Playername") .. " (Standard Access)",
+})
+WelcomeSec:Button({
+    Title = "Send Test Notification",
+    Callback = function()
+        notify("GiwrgxkhssWest's Hub", "System operational in Robber Run.", "Success")
+    end,
+})
+
+local SessionSec = HomeTab:Section({ Title = "Session & Server Info" })
+SessionSec:Label({ Title = "Username: " .. (LocalPlayer and LocalPlayer.Name or "Playername") })
+SessionSec:Label({ Title = "Game: " .. gameName })
+local playersLabel = SessionSec:Label({ Title = "Players: " .. #Players:GetPlayers() })
+SessionSec:Label({ Title = "Server JobId: " .. shortJobId() })
+local fpsLabel = SessionSec:Label({ Title = "FPS: Calculating..." })
+local pingLabel = SessionSec:Label({ Title = "Ping: Calculating..." })
+SessionSec:Label({ Title = string.format("Hub v%s | Framework v%s", HubInfo.Version, HubInfo.FrameworkVersion) })
+SessionSec:Label({ Title = "Date: " .. os.date("%Y-%m-%d %H:%M") })
+
+--// TAB 2: ESP
+local ESPTab = Window:Tab({ Title = "ESP", Icon = "eye", Columns = 2 })
+local ESPPlayersSub = ESPTab:SubTab({ Title = "Players", Icon = "users" })
+local ESPMainSec = ESPPlayersSub:Section({ Title = "Player & NPC ESP" })
+ESPMainSec:Toggle({ Title = "Enable Player ESP", Default = State.ESP.Enabled, Flag = "ESP_Enabled", Callback = function(v) State.ESP.Enabled = v end })
+ESPMainSec:Toggle({ Title = "Target Studio Test Dummies / NPCs", Default = State.ESP.TargetTestDummies, Flag = "ESP_Dummies", Callback = function(v) State.ESP.TargetTestDummies = v end })
+ESPMainSec:Toggle({ Title = "Player Names", Default = State.ESP.Names, Flag = "ESP_Names", Callback = function(v) State.ESP.Names = v end })
+ESPMainSec:Toggle({ Title = "Display Username", Default = State.ESP.Username, Flag = "ESP_Username", Callback = function(v) State.ESP.Username = v end })
+ESPMainSec:Toggle({ Title = "Display DisplayName", Default = State.ESP.DisplayName, Flag = "ESP_DisplayName", Callback = function(v) State.ESP.DisplayName = v end })
+ESPMainSec:Toggle({ Title = "Player Distance (Studs)", Default = State.ESP.Distance, Flag = "ESP_Distance", Callback = function(v) State.ESP.Distance = v end })
+ESPMainSec:Toggle({ Title = "Highlight Players", Default = State.ESP.HighlightPlayers, Flag = "ESP_Highlight", Callback = function(v) State.ESP.HighlightPlayers = v end })
+
+local ESPExtraSec = ESPPlayersSub:Section({ Title = "Filters & Details" })
+ESPExtraSec:Toggle({ Title = "Player Boxes", Default = State.ESP.Boxes, Flag = "ESP_Boxes", Callback = function(v) State.ESP.Boxes = v end })
+ESPExtraSec:Toggle({ Title = "Corner Boxes", Default = State.ESP.CornerBoxes, Flag = "ESP_CornerBoxes", Callback = function(v) State.ESP.CornerBoxes = v end })
+ESPExtraSec:Toggle({ Title = "Display Equipment", Default = State.ESP.Equipment, Flag = "ESP_Equipment", Callback = function(v) State.ESP.Equipment = v end })
+ESPExtraSec:Toggle({ Title = "Display Player Status", Default = State.ESP.Status, Flag = "ESP_Status", Callback = function(v) State.ESP.Status = v end })
+ESPExtraSec:Toggle({ Title = "Team Check", Default = State.ESP.TeamCheck, Flag = "ESP_TeamCheck", Callback = function(v) State.ESP.TeamCheck = v end })
+ESPExtraSec:Toggle({ Title = "Show Teammates", Default = State.ESP.ShowTeammates, Flag = "ESP_ShowTeammates", Callback = function(v) State.ESP.ShowTeammates = v end })
+
+local ESPSkelSec = ESPTab:SubTab({ Title = "Skeleton", Icon = "bone" }):Section({ Title = "Skeleton & Head" })
+ESPSkelSec:Toggle({ Title = "Skeleton ESP", Default = State.ESP.Skeleton, Flag = "ESP_Skeleton", Callback = function(v) State.ESP.Skeleton = v end })
+ESPSkelSec:Toggle({ Title = "Head Circles", Default = State.ESP.HeadCircles, Flag = "ESP_HeadCircles", Callback = function(v) State.ESP.HeadCircles = v end })
+ESPSkelSec:ColorPicker({ Title = "Skeleton Color", Default = State.ESP.Colors.Skeleton, Flag = "ESP_SkelCol", Callback = function(c) State.ESP.Colors.Skeleton = c end })
+
+local ESPTracerSec = ESPTab:SubTab({ Title = "Tracers", Icon = "move-up-right" }):Section({ Title = "Tracer Settings" })
+ESPTracerSec:Toggle({ Title = "Player Tracers", Default = State.ESP.Tracers, Flag = "ESP_Tracers", Callback = function(v) State.ESP.Tracers = v end })
+ESPTracerSec:ColorPicker({ Title = "Tracer Color", Default = State.ESP.Colors.Tracer, Flag = "ESP_TracerCol", Callback = function(c) State.ESP.Colors.Tracer = c end })
+
+local ESPHealthSec = ESPTab:SubTab({ Title = "Health", Icon = "heart" }):Section({ Title = "Health Display" })
+ESPHealthSec:Toggle({ Title = "Player Health", Default = State.ESP.Health, Flag = "ESP_Health", Callback = function(v) State.ESP.Health = v end })
+ESPHealthSec:Toggle({ Title = "Health Bars", Default = State.ESP.HealthBars, Flag = "ESP_HealthBars", Callback = function(v) State.ESP.HealthBars = v end })
+ESPHealthSec:Toggle({ Title = "Health Percentage", Default = State.ESP.HealthPercent, Flag = "ESP_HealthPct", Callback = function(v) State.ESP.HealthPercent = v end })
+
+local ESPCustomSec = ESPTab:SubTab({ Title = "Customization", Icon = "palette" }):Section({ Title = "Appearance & Performance" })
+ESPCustomSec:Toggle({ Title = "Rainbow ESP", Default = State.ESP.Rainbow, Flag = "ESP_Rainbow", Callback = function(v) State.ESP.Rainbow = v end })
+ESPCustomSec:Dropdown({ Title = "ESP Style", Values = { "2D Box", "Corner Box", "Highlight Only" }, Default = State.ESP.Style, Flag = "ESP_Style", Callback = function(v) State.ESP.Style = v end })
+ESPCustomSec:ColorPicker({ Title = "ESP Color", Default = State.ESP.Colors.ESP, Flag = "ESP_Color", Callback = function(c) State.ESP.Colors.ESP = c end })
+ESPCustomSec:ColorPicker({ Title = "Text Color", Default = State.ESP.Colors.Text, Flag = "ESP_TextCol", Callback = function(c) State.ESP.Colors.Text = c end })
+ESPCustomSec:ColorPicker({ Title = "Box Color", Default = State.ESP.Colors.Box, Flag = "ESP_BoxCol", Callback = function(c) State.ESP.Colors.Box = c end })
+ESPCustomSec:Slider({ Title = "Maximum ESP Distance", Min = 50, Max = 2000, Default = State.ESP.MaxDistance, Rounding = 0, Flag = "ESP_MaxDist", Callback = function(v) State.ESP.MaxDistance = v end })
+ESPCustomSec:Slider({ Title = "ESP Text Size", Min = 10, Max = 24, Default = State.ESP.TextSize, Rounding = 0, Flag = "ESP_TextSize", Callback = function(v) State.ESP.TextSize = v end })
+ESPCustomSec:Slider({ Title = "ESP Transparency", Min = 0, Max = 1, Default = State.ESP.Transparency, Rounding = 2, Flag = "ESP_Trans", Callback = function(v) State.ESP.Transparency = v end })
+ESPCustomSec:Slider({ Title = "Refresh Interval (s)", Min = 0.01, Max = 0.5, Default = State.ESP.RefreshInterval, Rounding = 2, Flag = "ESP_Refresh", Callback = function(v) State.ESP.RefreshInterval = v end })
+
+--// TAB 3: COMBAT
+local CombatTab = Window:Tab({ Title = "Combat", Icon = "crosshair", Columns = 2 })
+local AimbotSec = CombatTab:SubTab({ Title = "Aimbot", Icon = "target" }):Section({ Title = "Aimbot Settings (Studio Test)" })
+AimbotSec:Toggle({ Title = "Enable Aimbot", Default = State.Combat.AimbotEnabled, Flag = "Combat_Aimbot", Callback = function(v) State.Combat.AimbotEnabled = v end })
+AimbotSec:Keybind({ Title = "Aim Keybind", Default = State.Combat.AimKey, Flag = "Combat_AimKey", Callback = function(k) if isKeyCode(k) then State.Combat.AimKey = k end end })
+AimbotSec:Dropdown({ Title = "Aim Mode", Values = { "Hold", "Toggle", "Always" }, Default = State.Combat.AimMode, Flag = "Combat_AimMode", Callback = function(v) State.Combat.AimMode = v end })
+AimbotSec:Dropdown({ Title = "Target Selection", Values = { "Nearest to Crosshair", "Closest Distance" }, Default = State.Combat.TargetSelection, Flag = "Combat_Sel", Callback = function(v) State.Combat.TargetSelection = v end })
+AimbotSec:Dropdown({ Title = "Target Part", Values = { "Head", "HumanoidRootPart", "UpperTorso" }, Default = State.Combat.TargetPart, Flag = "Combat_Part", Callback = function(v) State.Combat.TargetPart = v end })
+AimbotSec:Slider({ Title = "Smoothness", Min = 0.05, Max = 1, Default = State.Combat.Smoothness, Rounding = 2, Flag = "Combat_Smooth", Callback = function(v) State.Combat.Smoothness = v end })
+local TargetPreviewLabel = AimbotSec:Label({ Title = "Target: None" })
+
+local AimAssistSec = CombatTab:SubTab({ Title = "Aim Assist", Icon = "compass" }):Section({ Title = "Assist & Sensitivity" })
+AimAssistSec:Toggle({ Title = "Enable Aim Assist", Default = State.Combat.AimAssist, Flag = "Combat_Assist", Callback = function(v) State.Combat.AimAssist = v end })
+AimAssistSec:Slider({ Title = "Assist Strength", Min = 0.05, Max = 0.5, Default = State.Combat.AimAssistStrength, Rounding = 2, Flag = "Combat_AssistStr", Callback = function(v) State.Combat.AimAssistStrength = v end })
+AimAssistSec:Toggle({ Title = "Recoil Preview", Default = State.Combat.RecoilPreview, Flag = "Combat_Recoil", Callback = function(v) State.Combat.RecoilPreview = v end })
+AimAssistSec:Slider({ Title = "Sensitivity", Min = 0.1, Max = 3.0, Default = State.Combat.Sensitivity, Rounding = 2, Flag = "Combat_Sens", Callback = function(v) State.Combat.Sensitivity = v end })
+
+local FOVSec = CombatTab:SubTab({ Title = "FOV", Icon = "circle" }):Section({ Title = "FOV Circle" })
+FOVSec:Toggle({ Title = "Show FOV Circle", Default = State.Combat.ShowFOV, Flag = "Combat_ShowFOV", Callback = function(v) State.Combat.ShowFOV = v end })
+FOVSec:Slider({ Title = "FOV Radius", Min = 20, Max = 400, Default = State.Combat.FOV, Rounding = 0, Flag = "Combat_FOV", Callback = function(v) State.Combat.FOV = v end })
+FOVSec:ColorPicker({ Title = "FOV Color", Default = State.Combat.FOVColor, Flag = "Combat_FOVCol", Callback = function(c) State.Combat.FOVColor = c end })
+
+local CrosshairSec = CombatTab:SubTab({ Title = "Crosshair", Icon = "plus" }):Section({ Title = "Custom Crosshair" })
+CrosshairSec:Toggle({ Title = "Enable Crosshair", Default = State.Combat.CrosshairEnabled, Flag = "Combat_Crosshair", Callback = function(v) State.Combat.CrosshairEnabled = v end })
+CrosshairSec:Slider({ Title = "Crosshair Size", Min = 4, Max = 30, Default = State.Combat.CrosshairSize, Rounding = 0, Flag = "Combat_CHSize", Callback = function(v) State.Combat.CrosshairSize = v end })
+CrosshairSec:ColorPicker({ Title = "Crosshair Color", Default = State.Combat.CrosshairColor, Flag = "Combat_CHCol", Callback = function(c) State.Combat.CrosshairColor = c end })
+CrosshairSec:Slider({ Title = "Crosshair Opacity", Min = 0.1, Max = 1, Default = State.Combat.CrosshairOpacity, Rounding = 2, Flag = "Combat_CHOp", Callback = function(v) State.Combat.CrosshairOpacity = v end })
+
+local CombatAdvSec = CombatTab:SubTab({ Title = "Advanced", Icon = "sliders" }):Section({ Title = "Checks & Prediction" })
+CombatAdvSec:Toggle({ Title = "Prediction", Default = State.Combat.Prediction, Flag = "Combat_Pred", Callback = function(v) State.Combat.Prediction = v end })
+CombatAdvSec:Slider({ Title = "Maximum Aim Distance", Min = 50, Max = 1500, Default = State.Combat.MaxDistance, Rounding = 0, Flag = "Combat_MaxDist", Callback = function(v) State.Combat.MaxDistance = v end })
+CombatAdvSec:Toggle({ Title = "Visibility Check", Default = State.Combat.VisibilityCheck, Flag = "Combat_Vis", Callback = function(v) State.Combat.VisibilityCheck = v end })
+CombatAdvSec:Toggle({ Title = "Team Check", Default = State.Combat.TeamCheck, Flag = "Combat_Team", Callback = function(v) State.Combat.TeamCheck = v end })
+CombatAdvSec:Toggle({ Title = "Target Lock Indicator", Default = State.Combat.TargetLockIndicator, Flag = "Combat_Lock", Callback = function(v) State.Combat.TargetLockIndicator = v end })
+
+--// TAB 4: PLAYER
+local PlayerTab = Window:Tab({ Title = "Player", Icon = "user", Columns = 2 })
+local PlayerInfoSec = PlayerTab:Section({ Title = "Character Status" })
+local charStatusLabel = PlayerInfoSec:Label({ Title = "Status: Alive" })
+local charHealthLabel = PlayerInfoSec:Label({ Title = "Health: 100 / 100" })
+local charPosLabel = PlayerInfoSec:Label({ Title = "Position: 0, 0, 0" })
+PlayerInfoSec:Button({
+    Title = "Reset Character (Test)",
+    Callback = function()
+        local hum = LocalPlayer and LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        if hum then
+            hum.Health = 0
+            notify("Player", "Character reset triggered.", "Info")
+        end
+    end,
+})
+
+local MovementSec = PlayerTab:Section({ Title = "Movement Preview" })
+MovementSec:Toggle({ Title = "Apply Movement Settings", Default = State.Player.ApplyMovement, Flag = "Player_Apply", Callback = function(v) State.Player.ApplyMovement = v; if v then applyMovement() end end })
+MovementSec:Slider({ Title = "WalkSpeed Preview", Min = 8, Max = 100, Default = State.Player.WalkSpeed, Rounding = 0, Flag = "Player_WS", Callback = function(v) State.Player.WalkSpeed = v; if State.Player.ApplyMovement then applyMovement() end end })
+MovementSec:Slider({ Title = "JumpPower Preview", Min = 20, Max = 200, Default = State.Player.JumpPower, Rounding = 0, Flag = "Player_JP", Callback = function(v) State.Player.JumpPower = v; if State.Player.ApplyMovement then applyMovement() end end })
+MovementSec:Slider({ Title = "Field of View Preview", Min = 40, Max = 120, Default = State.Player.FieldOfView, Rounding = 0, Flag = "Player_FOV", Callback = function(v) State.Player.FieldOfView = v; if State.Player.ApplyMovement then applyMovement() end end })
+
+--// TAB 5: WORLD
+local WorldTab = Window:Tab({ Title = "World", Icon = "globe", Columns = 2 })
+local WorldInfoSec = WorldTab:Section({ Title = "World & Map Info" })
+WorldInfoSec:Label({ Title = string.format("Workspace Children: %d", #Workspace:GetChildren()) })
+WorldInfoSec:Toggle({ Title = "Object Highlighting Preview", Default = State.World.HighlightObjects, Flag = "World_HL", Callback = function(v) State.World.HighlightObjects = v; toggleObjectHighlights(v) end })
+WorldInfoSec:Toggle({ Title = "Distance Display", Default = State.World.ShowObjectDistance, Flag = "World_Dist", Callback = function(v) State.World.ShowObjectDistance = v end })
+
+local LightingSec = WorldTab:Section({ Title = "Lighting Preview" })
+LightingSec:Toggle({ Title = "Apply Lighting Preview", Default = State.World.ApplyLighting, Flag = "World_Apply", Callback = function(v) State.World.ApplyLighting = v; if v then applyLighting() else restoreLighting() end end })
+LightingSec:ColorPicker({ Title = "Ambient Color", Default = State.World.Ambient, Flag = "World_Amb", Callback = function(c) State.World.Ambient = c; applyLighting() end })
+LightingSec:Slider({ Title = "Brightness Preview", Min = 0, Max = 10, Default = State.World.Brightness, Rounding = 1, Flag = "World_Bright", Callback = function(v) State.World.Brightness = v; applyLighting() end })
+LightingSec:Slider({ Title = "Time-of-Day Preview", Min = 0, Max = 24, Default = State.World.ClockTime, Rounding = 1, Flag = "World_Time", Callback = function(v) State.World.ClockTime = v; applyLighting() end })
+
+--// TAB 6: MISCELLANEOUS
+local MiscTab = Window:Tab({ Title = "Miscellaneous", Icon = "layers", Columns = 2 })
+local MiscUISec = MiscTab:Section({ Title = "HUD & Notifications" })
+MiscUISec:Toggle({ Title = "Notifications", Default = State.Misc.Notifications, Flag = "Misc_Notify", Callback = function(v) State.Misc.Notifications = v end })
+MiscUISec:Toggle({ Title = "Watermark", Default = State.Misc.Watermark, Flag = "Misc_WM", Callback = function(v) State.Misc.Watermark = v end })
+MiscUISec:Toggle({ Title = "Keybind List", Default = State.Misc.KeybindList, Flag = "Misc_KB", Callback = function(v) State.Misc.KeybindList = v end })
+MiscUISec:Toggle({ Title = "HUD Panel", Default = State.Misc.HUDPanel, Flag = "Misc_HUD", Callback = function(v) State.Misc.HUDPanel = v end })
+
+local MiscCtrlSec = MiscTab:Section({ Title = "Interface Controls" })
+MiscCtrlSec:Slider({ Title = "Interface Scale", Min = 0.75, Max = 1.25, Default = State.Misc.InterfaceScale, Rounding = 2, Flag = "Misc_Scale", Callback = function(v) State.Misc.InterfaceScale = v end })
+MiscCtrlSec:Slider({ Title = "Interface Transparency", Min = 0, Max = 0.5, Default = State.Misc.InterfaceTransparency, Rounding = 2, Flag = "Misc_Trans", Callback = function(v) State.Misc.InterfaceTransparency = v end })
+MiscCtrlSec:Input({ Title = "Custom Username Display", Default = State.Misc.CustomUsername, Placeholder = "Enter display name...", Callback = function(txt) State.Misc.CustomUsername = txt; notify("Profile", "Display name updated to " .. txt, "Info") end })
+MiscCtrlSec:Button({ Title = "Reset Interface Settings", Callback = function() State.Misc.InterfaceScale = 1.0; State.Misc.InterfaceTransparency = 0.08; notify("Interface", "Interface settings reset.", "Success") end })
+
+--// TAB 7: SETTINGS
+local SettingsTab = Window:Tab({ Title = "Settings", Icon = "settings", Columns = 2 })
+local ThemeSec = SettingsTab:Section({ Title = "Theme & Appearance" })
+ThemeSec:Dropdown({ Title = "Theme Selector", Values = { "Sapphire", "Dark", "Midnight", "Amethyst" }, Default = State.Settings.Theme, Flag = "Set_Theme", Callback = function(v) State.Settings.Theme = v; if Window.SetTheme then pcall(function() Window:SetTheme(v) end) end end })
+ThemeSec:ColorPicker({ Title = "Accent Color", Default = State.Settings.AccentColor, Flag = "Set_Accent", Callback = function(c) State.Settings.AccentColor = c end })
+ThemeSec:Dropdown({ Title = "Font Selector", Values = { "Nunito", "Gotham", "Roboto", "SourceSans" }, Default = State.Settings.Font, Flag = "Set_Font", Callback = function(v) State.Settings.Font = v end })
+ThemeSec:Slider({ Title = "Window Transparency", Min = 0, Max = 0.4, Default = State.Settings.WindowTransparency, Rounding = 2, Flag = "Set_WinTrans", Callback = function(v) State.Settings.WindowTransparency = v end })
+ThemeSec:Slider({ Title = "Corner Radius", Min = 4, Max = 16, Default = State.Settings.CornerRadius, Rounding = 0, Flag = "Set_Corner", Callback = function(v) State.Settings.CornerRadius = v end })
+
+local ConfigSec = SettingsTab:Section({ Title = "Configuration Manager" })
+ConfigSec:Button({
+    Title = "Export Configuration (JSON)",
+    Callback = function()
+        local exported = exportConfigJSON()
+        print("[GiwrgxkhssWest's Hub] Exported Config:\n" .. exported)
+        notify("Config", "Configuration printed to console (F9).", "Success")
+    end,
+})
+ConfigSec:Input({
+    Title = "Import Configuration (JSON)",
+    Default = "",
+    Placeholder = "Paste JSON string...",
+    Callback = function(txt)
+        local ok, msg = importConfigJSON(txt)
+        notify("Config", msg, ok and "Success" or "Error")
+    end,
+})
+
+--// TAB 8: ABOUT
+local AboutTab = Window:Tab({ Title = "About", Icon = "info", Columns = 1 })
+local AboutSec = AboutTab:Section({ Title = "Hub Information" })
+AboutSec:Paragraph({
+    Title = "GiwrgxkhssWest's Hub",
+    Content = "Version: 1.0.0\nGame: RobbeRun 1.9.1\nAccess Level: Standard Access\nCredits: GiwrgxkhssWest | UI: OasisUI v1.9.1",
+})
+
+local MainLoopConn
+local function UnloadHub()
+    if MainLoopConn and MainLoopConn.Connected then MainLoopConn:Disconnect() end
+    for _, c in ipairs(ESP.Connections) do if c.Connected then c:Disconnect() end end
+    for _, c in ipairs(Combat.Connections) do if c.Connected then c:Disconnect() end end
+    for model, _ in pairs(ESP.Entries) do ESP:RemoveEntry(model) end
+    if ESP.Folder then ESP.Folder:Destroy() end
+    if ESP.ScreenGui then ESP.ScreenGui:Destroy() end
+    if Combat.Gui then Combat.Gui:Destroy() end
+    toggleObjectHighlights(false)
+    restoreLighting()
+    if Window.Destroy then pcall(function() Window:Destroy() end) end
+end
+
+AboutSec:Button({ Title = "Unload Interface", Callback = UnloadHub })
+
+--// 8. Unified RenderStepped Loop (ESP + Combat + Live Dashboard)
+local frameCount = 0
+local lastFpsTime = os.clock()
+
+MainLoopConn = RunService.RenderStepped:Connect(function()
+    local now = os.clock()
+
+    -- ESP Update
+    if now - ESP.LastUpdate >= math.max(0.01, State.ESP.RefreshInterval or 0.03) then
+        ESP.LastUpdate = now
+        ESP:Update()
+    end
+
+    -- Combat FOV & Crosshair
+    local cCfg = State.Combat
+    Combat.FOVFrame.Visible = cCfg.ShowFOV and (cCfg.AimbotEnabled or cCfg.AimAssist)
+    local diam = (cCfg.FOV or 120) * 2
+    Combat.FOVFrame.Size = UDim2.fromOffset(diam, diam)
+    Combat.FOVStroke.Color = cCfg.FOVColor
+
+    Combat.CrosshairFrame.Visible = cCfg.CrosshairEnabled
+    local chSize = cCfg.CrosshairSize or 12
+    local chOff = math.floor(chSize * 0.7)
+    local chAlpha = 1 - math.clamp(cCfg.CrosshairOpacity or 0.9, 0, 1)
+    if #Combat.CrosshairLines == 4 then
+        Combat.CrosshairLines[1].Position, Combat.CrosshairLines[1].Size = UDim2.new(0.5, 0, 0.5, -chOff), UDim2.fromOffset(2, chSize)
+        Combat.CrosshairLines[2].Position, Combat.CrosshairLines[2].Size = UDim2.new(0.5, 0, 0.5, chOff), UDim2.fromOffset(2, chSize)
+        Combat.CrosshairLines[3].Position, Combat.CrosshairLines[3].Size = UDim2.new(0.5, -chOff, 0.5, 0), UDim2.fromOffset(chSize, 2)
+        Combat.CrosshairLines[4].Position, Combat.CrosshairLines[4].Size = UDim2.new(0.5, chOff, 0.5, 0), UDim2.fromOffset(chSize, 2)
+        for _, line in ipairs(Combat.CrosshairLines) do
+            line.BackgroundColor3 = cCfg.CrosshairColor
+            line.BackgroundTransparency = chAlpha
+        end
+    end
+
+    local isAimActive = false
+    if cCfg.AimbotEnabled or cCfg.AimAssist then
+        if cCfg.AimMode == "Always" then
+            isAimActive = true
+        elseif cCfg.AimMode == "Toggle" then
+            isAimActive = Combat.ToggleActive
+        else
+            local aimKey = cCfg.AimKey
+            if isKeyCode(aimKey) then
+                isAimActive = UserInputService:IsKeyDown(aimKey)
+            end
+        end
+    end
+
+    local tModel, tPart = Combat:FindTarget()
+    Combat.CurrentTarget = tModel
+    if cCfg.TargetLockIndicator and (cCfg.AimbotEnabled or cCfg.AimAssist) and tPart and Workspace.CurrentCamera then
+        local lPos, lOn = Workspace.CurrentCamera:WorldToViewportPoint(tPart.Position)
+        Combat.LockFrame.Visible = lOn
+        if lOn then
+            Combat.LockFrame.Position = UDim2.fromOffset(lPos.X, lPos.Y)
+        end
+    else
+        Combat.LockFrame.Visible = false
+    end
+    if isAimActive and tPart and Workspace.CurrentCamera then
+        local aimPos = tPart.Position
+        if cCfg.Prediction then
+            aimPos = aimPos + (tPart.AssemblyLinearVelocity * (cCfg.PredictionAmount or 0.12))
+        end
+        local targetCF = CFrame.lookAt(Workspace.CurrentCamera.CFrame.Position, aimPos)
+        local alpha = cCfg.AimbotEnabled and math.clamp(cCfg.Smoothness or 0.25, 0.02, 1) or math.clamp(cCfg.AimAssistStrength or 0.15, 0.02, 0.5)
+        Workspace.CurrentCamera.CFrame = Workspace.CurrentCamera.CFrame:Lerp(targetCF, alpha)
+    end
+
+    -- Dashboard & Character Stats (0.5s interval)
+    frameCount += 1
+    if now - lastFpsTime >= 0.5 then
+        local fps = math.floor(frameCount / (now - lastFpsTime))
+        frameCount = 0
+        lastFpsTime = now
+
+        local ping = 0
+        pcall(function()
+            if LocalPlayer and LocalPlayer.GetNetworkPing then
+                ping = math.floor(LocalPlayer:GetNetworkPing() * 1000)
+            end
+        end)
+
+        fpsLabel:SetTitle("FPS: " .. tostring(fps))
+        pingLabel:SetTitle("Ping: " .. tostring(ping) .. " ms")
+        playersLabel:SetTitle("Players: " .. tostring(#Players:GetPlayers()))
+
+        if Combat.CurrentTarget and Combat.CurrentTarget.Parent then
+            local tHum = Combat.CurrentTarget:FindFirstChildOfClass("Humanoid")
+            TargetPreviewLabel:SetTitle(string.format("Target: %s (HP: %d)", Combat.CurrentTarget.Name, tHum and math.floor(tHum.Health) or 0))
+        else
+            TargetPreviewLabel:SetTitle("Target: None")
+        end
+
+        local char = LocalPlayer and LocalPlayer.Character
+        local hum = char and char:FindFirstChildOfClass("Humanoid")
+        local root = char and char:FindFirstChild("HumanoidRootPart")
+        charStatusLabel:SetTitle("Status: " .. ((hum and hum.Health > 0) and "Alive" or "Downed"))
+        charHealthLabel:SetTitle(string.format("Health: %d / %d", hum and math.floor(hum.Health) or 0, hum and math.floor(hum.MaxHealth) or 0))
+        charPosLabel:SetTitle(root and string.format("Position: %.1f, %.1f, %.1f", root.Position.X, root.Position.Y, root.Position.Z) or "Position: N/A")
+    end
+end)
+
+notify("GiwrgxkhssWest's Hub", "Loaded successfully for Robber Run!", "Success")
