@@ -1,1004 +1,849 @@
---// ============================================================================
---// GiwrgxkhssWest's Hub | Complete Single-File Script (OasisUI v1.9.1)
---// Target Game: Robber Run | Safe Studio & Executor Compatible
---// ============================================================================
-
-local Players = game:GetService("Players")
-local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
-local Workspace = game:GetService("Workspace")
-local Lighting = game:GetService("Lighting")
-local HttpService = game:GetService("HttpService")
-local MarketplaceService = game:GetService("MarketplaceService")
-
-local LocalPlayer = Players.LocalPlayer
-
---// 1. Load OasisUI v1.9.1 (local ModuleScript if present, otherwise remote)
-local localOasis = (typeof(script) == "Instance") and (script:FindFirstChild("OasisUI") or (script.Parent and script.Parent:FindFirstChild("OasisUI")))
-local OasisUI = localOasis and require(localOasis) or loadstring(game:HttpGet("https://raw.githubusercontent.com/Mold53/OasisUI/v1.9.1/dist/OasisUI.lua"))()
-
---// 2. Centralized State & Configuration
-local HubInfo = {
-    Name = "GiwrgxkhssWest's Hub",
-    Subtitle = "Robber Run | Premium Script Hub",
-    Version = "1.0.0",
-    FrameworkVersion = "1.9.1",
-    Folder = "GiwrgxkhssWestHub",
+local _0x959E = game:GetService(string.char(80,108,97,121,101,114,115))
+local _0xF31B = game:GetService(string.char(82,117,110,83,101,114,118,105,99,101))
+local _0x57CA = game:GetService(string.char(85,115,101,114,73,110,112,117,116,83,101,114,118,105,99,101))
+local _0x4AF4 = game:GetService(string.char(87,111,114,107,115,112,97,99,101))
+local _0x4D10 = game:GetService(string.char(76,105,103,104,116,105,110,103))
+local _0x7316 = game:GetService(string.char(72,116,116,112,83,101,114,118,105,99,101))
+local _0xADAC = game:GetService(string.char(77,97,114,107,101,116,112,108,97,99,101,83,101,114,118,105,99,101))
+local _0x8C8E = _0x959E.LocalPlayerlocal _0xC5A2 = (typeof(script) ==string.char(73,110,115,116,97,110,99,101)) and (script:FindFirstChild(string.char(79,97,115,105,115,85,73)) or (script.Parent and script.Parent:FindFirstChild(string.char(79,97,115,105,115,85,73))))
+local _0x7F17 = _0xC5A2 and require(_0xC5A2) or loadstring(game:HttpGet(string.char(104,116,116,112,115,58,47,47,114,97,119,46,103,105,116,104,117,98,117,115,101,114,99,111,110,116,101,110,116,46,99,111,109,47,77,111,108,100,53,51,47,79,97,115,105,115,85,73,47,118,49,46,57,46,49,47,100,105,115,116,47,79,97,115,105,115,85,73,46,108,117,97)))()local _0x5A6C = {
+Name =string.char(71,105,119,114,103,120,107,104,115,115,87,101,115,116,39,115,32,72,117,98),
+Subtitle =string.char(82,111,98,98,101,114,32,82,117,110,32,124,32,80,114,101,109,105,117,109,32,83,99,114,105,112,116,32,72,117,98),
+Version =string.char(49,46,48,46,48),
+FrameworkVersion =string.char(49,46,57,46,49),
+Folder =string.char(71,105,119,114,103,120,107,104,115,115,87,101,115,116,72,117,98),
 }
-
-local State = {
-    ESP = {
-        Enabled = false,
-        TargetTestDummies = true,
-        Names = true,
-        DisplayName = false,
-        Username = true,
-        Distance = true,
-        Boxes = true,
-        CornerBoxes = false,
-        Health = true,
-        HealthBars = true,
-        HealthPercent = true,
-        Tracers = false,
-        Skeleton = false,
-        HeadCircles = false,
-        Equipment = false,
-        Status = true,
-        TeamCheck = false,
-        ShowTeammates = true,
-        HighlightPlayers = true,
-        Rainbow = false,
-        Style = "2D Box",
-        MaxDistance = 500,
-        TextSize = 13,
-        Transparency = 0.15,
-        RefreshInterval = 0.03,
-        Colors = {
-            ESP = Color3.fromRGB(96, 165, 250),
-            Text = Color3.fromRGB(240, 244, 255),
-            Box = Color3.fromRGB(139, 92, 246),
-            Skeleton = Color3.fromRGB(167, 139, 250),
-            Tracer = Color3.fromRGB(96, 165, 250),
-        },
-    },
-    Combat = {
-        AimbotEnabled = false,
-        AimKey = Enum.KeyCode.E,
-        AimMode = "Hold",
-        TargetSelection = "Nearest to Crosshair",
-        TargetPart = "Head",
-        FOV = 120,
-        ShowFOV = true,
-        FOVColor = Color3.fromRGB(96, 165, 250),
-        Smoothness = 0.25,
-        Prediction = false,
-        PredictionAmount = 0.12,
-        MaxDistance = 350,
-        VisibilityCheck = true,
-        TeamCheck = false,
-        AimAssist = false,
-        AimAssistStrength = 0.15,
-        RecoilPreview = false,
-        Sensitivity = 1.0,
-        TargetLockIndicator = true,
-        CrosshairEnabled = false,
-        CrosshairSize = 12,
-        CrosshairColor = Color3.fromRGB(139, 92, 246),
-        CrosshairOpacity = 0.9,
-    },
-    Player = {
-        WalkSpeed = 16,
-        JumpPower = 50,
-        FieldOfView = 70,
-        ApplyMovement = false,
-    },
-    World = {
-        HighlightObjects = false,
-        ShowObjectDistance = true,
-        Ambient = Color3.fromRGB(120, 130, 160),
-        Brightness = 2,
-        ClockTime = 14,
-        ApplyLighting = false,
-    },
-    Misc = {
-        Notifications = true,
-        Watermark = true,
-        KeybindList = true,
-        HUDPanel = false,
-        InterfaceScale = 1.0,
-        InterfaceTransparency = 0.08,
-        CustomUsername = LocalPlayer and LocalPlayer.Name or "Player",
-    },
-    Settings = {
-        Theme = "Sapphire",
-        AccentColor = Color3.fromRGB(99, 102, 241),
-        Font = "Nunito",
-        WindowTransparency = 0.06,
-        CornerRadius = 10,
-    },
+local _0xF2B9 = {
+_0x1B8A = {
+Enabled = false,
+TargetTestDummies = true,
+Names = true,
+DisplayName = false,
+Username = true,
+Distance = true,
+Boxes = true,
+CornerBoxes = false,
+Health = true,
+HealthBars = true,
+HealthPercent = true,
+Tracers = false,
+Skeleton = false,
+HeadCircles = false,
+Equipment = false,
+Status = true,
+TeamCheck = false,
+ShowTeammates = true,
+HighlightPlayers = true,
+Rainbow = false,
+Style =string.char(50,68,32,66,111,120),
+MaxDistance = 500,
+TextSize = 13,
+Transparency = 0.15,
+RefreshInterval = 0.03,
+Colors = {
+_0x1B8A = Color3.fromRGB(96, 165, 250),
+Text = Color3.fromRGB(240, 244, 255),
+Box = Color3.fromRGB(139, 92, 246),
+Skeleton = Color3.fromRGB(167, 139, 250),
+Tracer = Color3.fromRGB(96, 165, 250),
+},
+},
+_0x8BA5 = {
+AimbotEnabled = false,
+AimKey = Enum.KeyCode.E,
+AimMode =string.char(72,111,108,100),
+TargetSelection =string.char(78,101,97,114,101,115,116,32,116,111,32,67,114,111,115,115,104,97,105,114),
+TargetPart =string.char(72,101,97,100),
+FOV = 120,
+ShowFOV = true,
+FOVColor = Color3.fromRGB(96, 165, 250),
+Smoothness = 0.25,
+Prediction = false,
+PredictionAmount = 0.12,
+MaxDistance = 350,
+VisibilityCheck = true,
+TeamCheck = false,
+AimAssist = false,
+AimAssistStrength = 0.15,
+RecoilPreview = false,
+Sensitivity = 1.0,
+TargetLockIndicator = true,
+CrosshairEnabled = false,
+CrosshairSize = 12,
+CrosshairColor = Color3.fromRGB(139, 92, 246),
+CrosshairOpacity = 0.9,
+},
+Player = {
+WalkSpeed = 16,
+JumpPower = 50,
+FieldOfView = 70,
+ApplyMovement = false,
+},
+World = {
+HighlightObjects = false,
+ShowObjectDistance = true,
+Ambient = Color3.fromRGB(120, 130, 160),
+Brightness = 2,
+ClockTime = 14,
+ApplyLighting = false,
+},
+Misc = {
+Notifications = true,
+Watermark = true,
+KeybindList = true,
+HUDPanel = false,
+InterfaceScale = 1.0,
+InterfaceTransparency = 0.08,
+CustomUsername = _0x8C8E and _0x8C8E.Name orstring.char(80,108,97,121,101,114),
+},
+Settings = {
+Theme =string.char(83,97,112,112,104,105,114,101),
+AccentColor = Color3.fromRGB(99, 102, 241),
+Font =string.char(78,117,110,105,116,111),
+WindowTransparency = 0.06,
+CornerRadius = 10,
+},
 }
-
-local function notify(title, content, nType)
-    if not State.Misc.Notifications then
-        return
-    end
-    pcall(function()
-        OasisUI:Notify({
-            Title = title,
-            Content = content,
-            Type = nType or "Info",
-            Icon = "sparkles",
-            Duration = 3,
-        })
-    end)
+local function _0x4384(title, content, nType)
+if not _0xF2B9.Misc.Notifications then
+return
 end
-
---// Config JSON Helpers
-local function serializeValue(val)
-    if typeof(val) == "Color3" then
-        return { __type = "Color3", r = val.R, g = val.G, b = val.B }
-    elseif typeof(val) == "EnumItem" then
-        return { __type = "EnumItem", enumType = tostring(val.EnumType), name = val.Name }
-    elseif type(val) == "table" then
-        local out = {}
-        for k, v in pairs(val) do
-            out[k] = serializeValue(v)
-        end
-        return out
-    end
-    return val
+pcall(function()
+_0x7F17:Notify({
+Title = title,
+Content = content,
+Type = nType orstring.char(73,110,102,111),
+Icon =string.char(115,112,97,114,107,108,101,115),
+Duration = 3,
+})
+end)
+endlocal function _0x59F2(val)
+if typeof(val) ==string.char(67,111,108,111,114,51)then
+return { __type =string.char(67,111,108,111,114,51), r = val.R, g = val.G, b = val.B }
+elseif typeof(val) ==string.char(69,110,117,109,73,116,101,109)then
+return { __type =string.char(69,110,117,109,73,116,101,109), enumType = tostring(val.EnumType), name = val.Name }
+elseif type(val) ==string.char(116,97,98,108,101)then
+local _0x8A2B = {}
+for k, v in pairs(val) do
+_0x8A2B[k] = _0x59F2(v)
 end
-
-local function deserializeValue(val)
-    if type(val) == "table" then
-        if val.__type == "Color3" then
-            return Color3.new(val.r, val.g, val.b)
-        elseif val.__type == "EnumItem" then
-            local ok, enumObj = pcall(function()
-                return Enum[val.enumType:gsub("Enum.", "")]
-            end)
-            if ok and enumObj and enumObj[val.name] then
-                return enumObj[val.name]
-            end
-            return nil
-        else
-            local out = {}
-            for k, v in pairs(val) do
-                out[k] = deserializeValue(v)
-            end
-            return out
-        end
-    end
-    return val
+return _0x8A2B
 end
-
-local function exportConfigJSON()
-    local ok, encoded = pcall(function()
-        return HttpService:JSONEncode(serializeValue(State))
-    end)
-    return ok and encoded or ""
+return val
 end
-
-local function importConfigJSON(jsonString)
-    if type(jsonString) ~= "string" or jsonString == "" then
-        return false, "Empty configuration string"
-    end
-    local ok, decoded = pcall(function()
-        return HttpService:JSONDecode(jsonString)
-    end)
-    if not ok or type(decoded) ~= "table" then
-        return false, "Invalid JSON format"
-    end
-    local restored = deserializeValue(decoded)
-    for sectionName, sectionData in pairs(restored) do
-        if type(State[sectionName]) == "table" and type(sectionData) == "table" then
-            for k, v in pairs(sectionData) do
-                if v ~= nil then
-                    State[sectionName][k] = v
-                end
-            end
-        end
-    end
-    return true, "Configuration imported"
+local function _0xA996(val)
+if type(val) ==string.char(116,97,98,108,101)then
+if val.__type ==string.char(67,111,108,111,114,51)then
+return Color3.new(val.r, val.g, val.b)
+elseif val.__type ==string.char(69,110,117,109,73,116,101,109)then
+local _0xDBF8, _0xDC3C = pcall(function()
+return Enum[val.enumType:gsub(string.char(69,110,117,109,46),"")]
+end)
+if _0xDBF8 and _0xDC3C and _0xDC3C[val.name] then
+return _0xDC3C[val.name]
 end
-
---// 3. Clean Professional ESP System
-local ESP = { Entries = {}, Connections = {}, LastUpdate = 0 }
-ESP.Folder = Instance.new("Folder")
-ESP.Folder.Name = "GiwrgxkhssWest_ESP"
-ESP.ScreenGui = Instance.new("ScreenGui")
-ESP.ScreenGui.Name = "GiwrgxkhssWest_ESP2D"
-ESP.ScreenGui.IgnoreGuiInset = true
-ESP.ScreenGui.ResetOnSpawn = false
+return nil
+else
+local _0x8A2B = {}
+for k, v in pairs(val) do
+_0x8A2B[k] = _0xA996(v)
+end
+return _0x8A2B
+end
+end
+return val
+end
+local function _0x780B()
+local _0xDBF8, _0x0825 = pcall(function()
+return _0x7316:JSONEncode(_0x59F2(_0xF2B9))
+end)
+return _0xDBF8 and _0x0825 or""end
+local function _0x025B(jsonString)
+if type(jsonString) ~=string.char(115,116,114,105,110,103)or jsonString ==""then
+return false,string.char(69,109,112,116,121,32,99,111,110,102,105,103,117,114,97,116,105,111,110,32,115,116,114,105,110,103)end
+local _0xDBF8, _0x2C66 = pcall(function()
+return _0x7316:JSONDecode(jsonString)
+end)
+if not _0xDBF8 or type(_0x2C66) ~=string.char(116,97,98,108,101)then
+return false,string.char(73,110,118,97,108,105,100,32,74,83,79,78,32,102,111,114,109,97,116)end
+local _0x74A4 = _0xA996(_0x2C66)
+for sectionName, sectionData in pairs(_0x74A4) do
+if type(_0xF2B9[sectionName]) ==string.char(116,97,98,108,101)and type(sectionData) ==string.char(116,97,98,108,101)then
+for k, v in pairs(sectionData) do
+if v ~= nil then
+_0xF2B9[sectionName][k] = v
+end
+end
+end
+end
+return true,string.char(67,111,110,102,105,103,117,114,97,116,105,111,110,32,105,109,112,111,114,116,101,100)endlocal _0x1B8A = { Entries = {}, Connections = {}, LastUpdate = 0 }
+_0x1B8A.Folder = Instance.new(string.char(70,111,108,100,101,114))
+_0x1B8A.Folder.Name =string.char(71,105,119,114,103,120,107,104,115,115,87,101,115,116,95,69,83,80)_0x1B8A.ScreenGui = Instance.new(string.char(83,99,114,101,101,110,71,117,105))
+_0x1B8A.ScreenGui.Name =string.char(71,105,119,114,103,120,107,104,115,115,87,101,115,116,95,69,83,80,50,68)_0x1B8A.ScreenGui.IgnoreGuiInset = true
+_0x1B8A.ScreenGui.ResetOnSpawn = false
 do
-    local ok = pcall(function()
-        ESP.Folder.Parent = game:GetService("CoreGui")
-        ESP.ScreenGui.Parent = game:GetService("CoreGui")
-    end)
-    if not ok and LocalPlayer then
-        local pg = LocalPlayer:WaitForChild("PlayerGui", 5)
-        if pg then
-            ESP.Folder.Parent = pg
-            ESP.ScreenGui.Parent = pg
-        end
-    end
+local _0xDBF8 = pcall(function()
+_0x1B8A.Folder.Parent = game:GetService(string.char(67,111,114,101,71,117,105))
+_0x1B8A.ScreenGui.Parent = game:GetService(string.char(67,111,114,101,71,117,105))
+end)
+if not _0xDBF8 and _0x8C8E then
+local _0x3B7A = _0x8C8E:WaitForChild(string.char(80,108,97,121,101,114,71,117,105), 5)
+if _0x3B7A then
+_0x1B8A.Folder.Parent = _0x3B7A
+_0x1B8A.ScreenGui.Parent = _0x3B7A
 end
-
-function ESP:IsTeammate(model)
-    local p = Players:GetPlayerFromCharacter(model)
-    if not p or not LocalPlayer then return false end
-    return LocalPlayer.Team ~= nil and p.Team == LocalPlayer.Team
 end
-
-function ESP:GetToolName(model)
-    for _, child in ipairs(model:GetChildren()) do
-        if child:IsA("Tool") then return child.Name end
-    end
-    return "None"
 end
-
-function ESP:CreateEntry(model)
-    if self.Entries[model] or (LocalPlayer and model == LocalPlayer.Character) then return end
-    local hum = model:FindFirstChildOfClass("Humanoid")
-    local root = model:FindFirstChild("HumanoidRootPart") or model:FindFirstChild("Torso") or model:FindFirstChild("UpperTorso")
-    if not hum or not root then return end
-
-    local hl = Instance.new("Highlight")
-    hl.Adornee = model
-    hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-    hl.Enabled = false
-    hl.Parent = self.Folder
-
-    local box2D = Instance.new("Frame")
-    box2D.BackgroundTransparency = 1
-    box2D.Visible = false
-    box2D.Parent = self.ScreenGui
-    local boxStroke = Instance.new("UIStroke", box2D)
-    boxStroke.Thickness = 1
-
-    local nameLabel = Instance.new("TextLabel")
-    nameLabel.BackgroundTransparency = 1
-    nameLabel.AnchorPoint = Vector2.new(0.5, 1)
-    nameLabel.Size = UDim2.fromOffset(200, 16)
-    nameLabel.Font = Enum.Font.SourceSansSemibold
-    nameLabel.TextSize = 13
-    nameLabel.TextColor3 = Color3.new(1, 1, 1)
-    nameLabel.TextStrokeTransparency = 0.2
-    nameLabel.Visible = false
-    nameLabel.Parent = self.ScreenGui
-
-    local infoLabel = Instance.new("TextLabel")
-    infoLabel.BackgroundTransparency = 1
-    infoLabel.AnchorPoint = Vector2.new(0.5, 0)
-    infoLabel.Size = UDim2.fromOffset(200, 28)
-    infoLabel.Font = Enum.Font.SourceSans
-    infoLabel.TextSize = 12
-    infoLabel.TextColor3 = Color3.fromRGB(220, 220, 220)
-    infoLabel.TextStrokeTransparency = 0.25
-    infoLabel.TextYAlignment = Enum.TextYAlignment.Top
-    infoLabel.Visible = false
-    infoLabel.Parent = self.ScreenGui
-
-    local hpBg = Instance.new("Frame")
-    hpBg.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
-    hpBg.BorderSizePixel = 1
-    hpBg.BorderColor3 = Color3.new(0, 0, 0)
-    hpBg.Visible = false
-    hpBg.Parent = self.ScreenGui
-
-    local hpFill = Instance.new("Frame")
-    hpFill.AnchorPoint = Vector2.new(0, 1)
-    hpFill.Position = UDim2.fromScale(0, 1)
-    hpFill.Size = UDim2.fromScale(1, 1)
-    hpFill.BorderSizePixel = 0
-    hpFill.Parent = hpBg
-
-    local tracer = Instance.new("Frame")
-    tracer.AnchorPoint = Vector2.new(0.5, 0.5)
-    tracer.BorderSizePixel = 0
-    tracer.Visible = false
-    tracer.Parent = self.ScreenGui
-
-    self.Entries[model] = {
-        Model = model, Humanoid = hum, Root = root,
-        Highlight = hl, Box2D = box2D, BoxStroke = boxStroke,
-        NameLabel = nameLabel, InfoLabel = infoLabel,
-        HealthBg = hpBg, HealthFill = hpFill, Tracer = tracer,
-    }
+function _0x1B8A:IsTeammate(model)
+local _0xC40B = _0x959E:GetPlayerFromCharacter(model)
+if not _0xC40B or not _0x8C8E then return false end
+return _0x8C8E.Team ~= nil and _0xC40B.Team == _0x8C8E.Team
 end
-
-function ESP:RemoveEntry(model)
-    local e = self.Entries[model]
-    if not e then return end
-    if e.Highlight then e.Highlight:Destroy() end
-    if e.Box2D then e.Box2D:Destroy() end
-    if e.NameLabel then e.NameLabel:Destroy() end
-    if e.InfoLabel then e.InfoLabel:Destroy() end
-    if e.HealthBg then e.HealthBg:Destroy() end
-    if e.Tracer then e.Tracer:Destroy() end
-    self.Entries[model] = nil
+function _0x1B8A:GetToolName(model)
+for _, child in ipairs(model:GetChildren()) do
+if child:IsA(string.char(84,111,111,108)) then return child.Name end
 end
-
-function ESP:HideEntry(e)
-    e.Highlight.Enabled = false
-    e.Box2D.Visible = false
-    e.NameLabel.Visible = false
-    e.InfoLabel.Visible = false
-    e.HealthBg.Visible = false
-    e.Tracer.Visible = false
+returnstring.char(78,111,110,101)end
+function _0x1B8A:CreateEntry(model)
+if self.Entries[model] or (_0x8C8E and model == _0x8C8E.Character) then return end
+local _0x8369 = model:FindFirstChildOfClass(string.char(72,117,109,97,110,111,105,100))
+local _0x3B5D = model:FindFirstChild(string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116)) or model:FindFirstChild(string.char(84,111,114,115,111)) or model:FindFirstChild(string.char(85,112,112,101,114,84,111,114,115,111))
+if not _0x8369 or not _0x3B5D then return end
+local _0xE3EF = Instance.new(string.char(72,105,103,104,108,105,103,104,116))
+_0xE3EF.Adornee = model
+_0xE3EF.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+_0xE3EF.Enabled = false
+_0xE3EF.Parent = self.Folder
+local _0x7375 = Instance.new(string.char(70,114,97,109,101))
+_0x7375.BackgroundTransparency = 1
+_0x7375.Visible = false
+_0x7375.Parent = self.ScreenGui
+local _0x3E79 = Instance.new(string.char(85,73,83,116,114,111,107,101), _0x7375)
+_0x3E79.Thickness = 1
+local _0xB951 = Instance.new(string.char(84,101,120,116,76,97,98,101,108))
+_0xB951.BackgroundTransparency = 1
+_0xB951.AnchorPoint = Vector2.new(0.5, 1)
+_0xB951.Size = UDim2.fromOffset(200, 16)
+_0xB951.Font = Enum.Font.SourceSansSemibold
+_0xB951.TextSize = 13
+_0xB951.TextColor3 = Color3.new(1, 1, 1)
+_0xB951.TextStrokeTransparency = 0.2
+_0xB951.Visible = false
+_0xB951.Parent = self.ScreenGui
+local _0x6098 = Instance.new(string.char(84,101,120,116,76,97,98,101,108))
+_0x6098.BackgroundTransparency = 1
+_0x6098.AnchorPoint = Vector2.new(0.5, 0)
+_0x6098.Size = UDim2.fromOffset(200, 28)
+_0x6098.Font = Enum.Font.SourceSans
+_0x6098.TextSize = 12
+_0x6098.TextColor3 = Color3.fromRGB(220, 220, 220)
+_0x6098.TextStrokeTransparency = 0.25
+_0x6098.TextYAlignment = Enum.TextYAlignment.Top
+_0x6098.Visible = false
+_0x6098.Parent = self.ScreenGui
+local _0x86C5 = Instance.new(string.char(70,114,97,109,101))
+_0x86C5.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+_0x86C5.BorderSizePixel = 1
+_0x86C5.BorderColor3 = Color3.new(0, 0, 0)
+_0x86C5.Visible = false
+_0x86C5.Parent = self.ScreenGui
+local _0x7ACA = Instance.new(string.char(70,114,97,109,101))
+_0x7ACA.AnchorPoint = Vector2.new(0, 1)
+_0x7ACA.Position = UDim2.fromScale(0, 1)
+_0x7ACA.Size = UDim2.fromScale(1, 1)
+_0x7ACA.BorderSizePixel = 0
+_0x7ACA.Parent = _0x86C5
+local _0x1E19 = Instance.new(string.char(70,114,97,109,101))
+_0x1E19.AnchorPoint = Vector2.new(0.5, 0.5)
+_0x1E19.BorderSizePixel = 0
+_0x1E19.Visible = false
+_0x1E19.Parent = self.ScreenGui
+self.Entries[model] = {
+Model = model, Humanoid = _0x8369, Root = _0x3B5D,
+Highlight = _0xE3EF, Box2D = _0x7375, BoxStroke = _0x3E79,
+NameLabel = _0xB951, InfoLabel = _0x6098,
+HealthBg = _0x86C5, HealthFill = _0x7ACA, Tracer = _0x1E19,
+}
 end
-
-function ESP:Update()
-    local cfg = State.ESP
-    local cam = Workspace.CurrentCamera
-    local camPos = cam and cam.CFrame.Position or Vector3.zero
-    local rainbow = cfg.Rainbow and Color3.fromHSV((os.clock() * 0.25) % 1, 0.75, 1) or nil
-
-    for model, e in pairs(self.Entries) do
-        if not model or not model.Parent or not e.Root or not e.Root.Parent or not e.Humanoid or e.Humanoid.Health <= 0 then
-            self:RemoveEntry(model)
-            continue
-        end
-
-        if not cfg.Enabled then
-            self:HideEntry(e)
-            continue
-        end
-
-        local isPlayer = Players:GetPlayerFromCharacter(model) ~= nil
-        if not isPlayer and not cfg.TargetTestDummies then
-            self:HideEntry(e)
-            continue
-        end
-
-        local isTeammate = self:IsTeammate(model)
-        if cfg.TeamCheck and isTeammate and not cfg.ShowTeammates then
-            self:HideEntry(e)
-            continue
-        end
-
-        local dist = (e.Root.Position - camPos).Magnitude
-        if dist > (cfg.MaxDistance or 500) then
-            self:HideEntry(e)
-            continue
-        end
-
-        e.Highlight.Enabled = cfg.HighlightPlayers
-        if cfg.HighlightPlayers then
-            e.Highlight.FillColor = rainbow or cfg.Colors.ESP
-            e.Highlight.OutlineColor = rainbow or cfg.Colors.Box
-            e.Highlight.FillTransparency = math.clamp(0.5 + (cfg.Transparency or 0.15) * 0.4, 0, 1)
-            e.Highlight.OutlineTransparency = math.clamp(cfg.Transparency or 0.15, 0, 1)
-        end
-
-        if not cam then
-            self:HideEntry(e)
-            continue
-        end
-
-        local rootPos, onScreen = cam:WorldToViewportPoint(e.Root.Position)
-        if not onScreen or rootPos.Z <= 0 then
-            e.Box2D.Visible = false
-            e.NameLabel.Visible = false
-            e.InfoLabel.Visible = false
-            e.HealthBg.Visible = false
-            e.Tracer.Visible = false
-            continue
-        end
-
-        local scale = math.clamp(1000 / rootPos.Z, 18, 260)
-        local w, h = scale * 0.62, scale
-        local left, top = rootPos.X - w / 2, rootPos.Y - h / 2
-
-        e.Box2D.Visible = cfg.Boxes and cfg.Style ~= "Highlight Only"
-        e.Box2D.Position = UDim2.fromOffset(left, top)
-        e.Box2D.Size = UDim2.fromOffset(w, h)
-        e.BoxStroke.Color = rainbow or cfg.Colors.Box
-
-        local pObj = Players:GetPlayerFromCharacter(model)
-        if cfg.Names then
-            e.NameLabel.Visible = true
-            e.NameLabel.Position = UDim2.fromOffset(rootPos.X, top - 2)
-            e.NameLabel.TextSize = cfg.TextSize or 13
-            e.NameLabel.TextColor3 = rainbow or cfg.Colors.Text
-            if pObj then
-                e.NameLabel.Text = (cfg.DisplayName and not cfg.Username) and pObj.DisplayName or pObj.Name
-            else
-                e.NameLabel.Text = model.Name
-            end
-        else
-            e.NameLabel.Visible = false
-        end
-
-        local hp = math.floor(e.Humanoid.Health)
-        local maxHp = math.max(1, math.floor(e.Humanoid.MaxHealth))
-        local pct = math.clamp(hp / maxHp, 0, 1)
-
-        if cfg.HealthBars then
-            e.HealthBg.Visible = true
-            e.HealthBg.Position = UDim2.fromOffset(left - 6, top)
-            e.HealthBg.Size = UDim2.fromOffset(3, h)
-            e.HealthFill.Size = UDim2.fromScale(1, pct)
-            e.HealthFill.BackgroundColor3 = Color3.fromHSV(pct * 0.33, 0.85, 0.95)
-        else
-            e.HealthBg.Visible = false
-        end
-
-        local subLines = {}
-        if cfg.Distance then table.insert(subLines, string.format("%dm", math.floor(dist))) end
-        if cfg.Health then table.insert(subLines, cfg.HealthPercent and string.format("%d%%", math.floor(pct * 100)) or string.format("%d/%d", hp, maxHp)) end
-        if cfg.Equipment then table.insert(subLines, self:GetToolName(model)) end
-
-        if #subLines > 0 then
-            e.InfoLabel.Visible = true
-            e.InfoLabel.Position = UDim2.fromOffset(rootPos.X, top + h + 2)
-            e.InfoLabel.Text = table.concat(subLines, " | ")
-            e.InfoLabel.TextSize = math.max(10, (cfg.TextSize or 13) - 1)
-        else
-            e.InfoLabel.Visible = false
-        end
-
-        if cfg.Tracers then
-            local origin = Vector2.new(cam.ViewportSize.X / 2, cam.ViewportSize.Y)
-            local target = Vector2.new(rootPos.X, top + h)
-            local diff = target - origin
-            e.Tracer.Visible = true
-            e.Tracer.Position = UDim2.fromOffset((origin.X + target.X) / 2, (origin.Y + target.Y) / 2)
-            e.Tracer.Size = UDim2.fromOffset(diff.Magnitude, 1)
-            e.Tracer.Rotation = math.deg(math.atan2(diff.Y, diff.X))
-            e.Tracer.BackgroundColor3 = rainbow or cfg.Colors.Tracer
-        else
-            e.Tracer.Visible = false
-        end
-    end
+function _0x1B8A:RemoveEntry(model)
+local _0x7945 = self.Entries[model]
+if not _0x7945 then return end
+if _0x7945.Highlight then _0x7945.Highlight:Destroy() end
+if _0x7945.Box2D then _0x7945.Box2D:Destroy() end
+if _0x7945.NameLabel then _0x7945.NameLabel:Destroy() end
+if _0x7945.InfoLabel then _0x7945.InfoLabel:Destroy() end
+if _0x7945.HealthBg then _0x7945.HealthBg:Destroy() end
+if _0x7945.Tracer then _0x7945.Tracer:Destroy() end
+self.Entries[model] = nil
 end
-
-for _, obj in ipairs(Workspace:GetDescendants()) do
-    if obj:IsA("Model") and obj:FindFirstChildOfClass("Humanoid") then
-        ESP:CreateEntry(obj)
-    end
+function _0x1B8A:HideEntry(_0x7945)
+_0x7945.Highlight.Enabled = false
+_0x7945.Box2D.Visible = false
+_0x7945.NameLabel.Visible = false
+_0x7945.InfoLabel.Visible = false
+_0x7945.HealthBg.Visible = false
+_0x7945.Tracer.Visible = false
 end
-table.insert(ESP.Connections, Workspace.DescendantAdded:Connect(function(obj)
-    if obj:IsA("Humanoid") and obj.Parent and obj.Parent:IsA("Model") then
-        task.defer(function()
-            if obj.Parent then ESP:CreateEntry(obj.Parent) end
-        end)
-    end
+function _0x1B8A:Update()
+local _0xE62F = _0xF2B9.ESP
+local _0xD88E = _0x4AF4.CurrentCamera
+local _0x52CD = _0xD88E and _0xD88E.CFrame.Position or Vector3.zero
+local _0xB271 = _0xE62F.Rainbow and Color3.fromHSV((os.clock() * 0.25) % 1, 0.75, 1) or nil
+for model, _0x7945 in pairs(self.Entries) do
+if not model or not model.Parent or not _0x7945.Root or not _0x7945.Root.Parent or not _0x7945.Humanoid or _0x7945.Humanoid.Health <= 0 then
+self:RemoveEntry(model)
+continue
+end
+if not _0xE62F.Enabled then
+self:HideEntry(_0x7945)
+continue
+end
+local _0xAEE6 = _0x959E:GetPlayerFromCharacter(model) ~= nil
+if not _0xAEE6 and not _0xE62F.TargetTestDummies then
+self:HideEntry(_0x7945)
+continue
+end
+local _0xA9A6 = self:IsTeammate(model)
+if _0xE62F.TeamCheck and _0xA9A6 and not _0xE62F.ShowTeammates then
+self:HideEntry(_0x7945)
+continue
+end
+local _0x8DB6 = (_0x7945.Root.Position - _0x52CD).Magnitude
+if _0x8DB6 > (_0xE62F.MaxDistance or 500) then
+self:HideEntry(_0x7945)
+continue
+end
+_0x7945.Highlight.Enabled = _0xE62F.HighlightPlayers
+if _0xE62F.HighlightPlayers then
+_0x7945.Highlight.FillColor = _0xB271 or _0xE62F.Colors.ESP
+_0x7945.Highlight.OutlineColor = _0xB271 or _0xE62F.Colors.Box
+_0x7945.Highlight.FillTransparency = math.clamp(0.5 + (_0xE62F.Transparency or 0.15) * 0.4, 0, 1)
+_0x7945.Highlight.OutlineTransparency = math.clamp(_0xE62F.Transparency or 0.15, 0, 1)
+end
+if not _0xD88E then
+self:HideEntry(_0x7945)
+continue
+end
+local _0x951D, _0x0E0B = _0xD88E:WorldToViewportPoint(_0x7945.Root.Position)
+if not _0x0E0B or _0x951D.Z <= 0 then
+_0x7945.Box2D.Visible = false
+_0x7945.NameLabel.Visible = false
+_0x7945.InfoLabel.Visible = false
+_0x7945.HealthBg.Visible = false
+_0x7945.Tracer.Visible = false
+continue
+end
+local _0x1E83 = math.clamp(1000 / _0x951D.Z, 18, 260)
+local _0xF1E9, _0xFFD2 = _0x1E83 * 0.62, _0x1E83
+local _0x4E34, _0xD099 = _0x951D.X - _0xF1E9 / 2, _0x951D.Y - _0xFFD2 / 2
+_0x7945.Box2D.Visible = _0xE62F.Boxes and _0xE62F.Style ~=string.char(72,105,103,104,108,105,103,104,116,32,79,110,108,121)_0x7945.Box2D.Position = UDim2.fromOffset(_0x4E34, _0xD099)
+_0x7945.Box2D.Size = UDim2.fromOffset(_0xF1E9, _0xFFD2)
+_0x7945.BoxStroke.Color = _0xB271 or _0xE62F.Colors.Box
+local _0xB38A = _0x959E:GetPlayerFromCharacter(model)
+if _0xE62F.Names then
+_0x7945.NameLabel.Visible = true
+_0x7945.NameLabel.Position = UDim2.fromOffset(_0x951D.X, _0xD099 - 2)
+_0x7945.NameLabel.TextSize = _0xE62F.TextSize or 13
+_0x7945.NameLabel.TextColor3 = _0xB271 or _0xE62F.Colors.Text
+if _0xB38A then
+_0x7945.NameLabel.Text = (_0xE62F.DisplayName and not _0xE62F.Username) and _0xB38A.DisplayName or _0xB38A.Name
+else
+_0x7945.NameLabel.Text = model.Name
+end
+else
+_0x7945.NameLabel.Visible = false
+end
+local _0x1E2A = math.floor(_0x7945.Humanoid.Health)
+local _0xCF36 = math.max(1, math.floor(_0x7945.Humanoid.MaxHealth))
+local _0x2D73 = math.clamp(_0x1E2A / _0xCF36, 0, 1)
+if _0xE62F.HealthBars then
+_0x7945.HealthBg.Visible = true
+_0x7945.HealthBg.Position = UDim2.fromOffset(_0x4E34 - 6, _0xD099)
+_0x7945.HealthBg.Size = UDim2.fromOffset(3, _0xFFD2)
+_0x7945.HealthFill.Size = UDim2.fromScale(1, _0x2D73)
+_0x7945.HealthFill.BackgroundColor3 = Color3.fromHSV(_0x2D73 * 0.33, 0.85, 0.95)
+else
+_0x7945.HealthBg.Visible = false
+end
+local _0xE9FC = {}
+if _0xE62F.Distance then table.insert(_0xE9FC, string.format(string.char(37,100,109), math.floor(_0x8DB6))) end
+if _0xE62F.Health then table.insert(_0xE9FC, _0xE62F.HealthPercent and string.format(string.char(37,100,37,37), math.floor(_0x2D73 * 100)) or string.format(string.char(37,100,47,37,100), _0x1E2A, _0xCF36)) end
+if _0xE62F.Equipment then table.insert(_0xE9FC, self:GetToolName(model)) end
+if #_0xE9FC > 0 then
+_0x7945.InfoLabel.Visible = true
+_0x7945.InfoLabel.Position = UDim2.fromOffset(_0x951D.X, _0xD099 + _0xFFD2 + 2)
+_0x7945.InfoLabel.Text = table.concat(_0xE9FC,string.char(32,124,32))
+_0x7945.InfoLabel.TextSize = math.max(10, (_0xE62F.TextSize or 13) - 1)
+else
+_0x7945.InfoLabel.Visible = false
+end
+if _0xE62F.Tracers then
+local _0xF9FE = Vector2.new(_0xD88E.ViewportSize.X / 2, _0xD88E.ViewportSize.Y)
+local _0xC3BB = Vector2.new(_0x951D.X, _0xD099 + _0xFFD2)
+local _0xB7DA = _0xC3BB - _0xF9FE
+_0x7945.Tracer.Visible = true
+_0x7945.Tracer.Position = UDim2.fromOffset((_0xF9FE.X + _0xC3BB.X) / 2, (_0xF9FE.Y + _0xC3BB.Y) / 2)
+_0x7945.Tracer.Size = UDim2.fromOffset(_0xB7DA.Magnitude, 1)
+_0x7945.Tracer.Rotation = math.deg(math.atan2(_0xB7DA.Y, _0xB7DA.X))
+_0x7945.Tracer.BackgroundColor3 = _0xB271 or _0xE62F.Colors.Tracer
+else
+_0x7945.Tracer.Visible = false
+end
+end
+end
+for _, obj in ipairs(_0x4AF4:GetDescendants()) do
+if obj:IsA(string.char(77,111,100,101,108)) and obj:FindFirstChildOfClass(string.char(72,117,109,97,110,111,105,100)) then
+_0x1B8A:CreateEntry(obj)
+end
+end
+table.insert(_0x1B8A.Connections, _0x4AF4.DescendantAdded:Connect(function(obj)
+if obj:IsA(string.char(72,117,109,97,110,111,105,100)) and obj.Parent and obj.Parent:IsA(string.char(77,111,100,101,108)) then
+task.defer(function()
+if obj.Parent then _0x1B8A:CreateEntry(obj.Parent) end
+end)
+end
 end))
-table.insert(ESP.Connections, Workspace.DescendantRemoving:Connect(function(obj)
-    if ESP.Entries[obj] then ESP:RemoveEntry(obj) end
-end))
-
---// 4. Internal Combat System
-local Combat = { Connections = {}, CurrentTarget = nil, ToggleActive = false }
-Combat.Gui = Instance.new("ScreenGui")
-Combat.Gui.Name = "GiwrgxkhssWest_CombatOverlay"
-Combat.Gui.IgnoreGuiInset = true
-Combat.Gui.ResetOnSpawn = false
+table.insert(_0x1B8A.Connections, _0x4AF4.DescendantRemoving:Connect(function(obj)
+if _0x1B8A.Entries[obj] then _0x1B8A:RemoveEntry(obj) end
+end))local _0x8BA5 = { Connections = {}, CurrentTarget = nil, ToggleActive = false }
+_0x8BA5.Gui = Instance.new(string.char(83,99,114,101,101,110,71,117,105))
+_0x8BA5.Gui.Name =string.char(71,105,119,114,103,120,107,104,115,115,87,101,115,116,95,67,111,109,98,97,116,79,118,101,114,108,97,121)_0x8BA5.Gui.IgnoreGuiInset = true
+_0x8BA5.Gui.ResetOnSpawn = false
 do
-    local ok = pcall(function()
-        Combat.Gui.Parent = game:GetService("CoreGui")
-    end)
-    if not ok and LocalPlayer then
-        local pg = LocalPlayer:WaitForChild("PlayerGui", 5)
-        if pg then Combat.Gui.Parent = pg end
-    end
+local _0xDBF8 = pcall(function()
+_0x8BA5.Gui.Parent = game:GetService(string.char(67,111,114,101,71,117,105))
+end)
+if not _0xDBF8 and _0x8C8E then
+local _0x3B7A = _0x8C8E:WaitForChild(string.char(80,108,97,121,101,114,71,117,105), 5)
+if _0x3B7A then _0x8BA5.Gui.Parent = _0x3B7A end
 end
-
-Combat.FOVFrame = Instance.new("Frame")
-Combat.FOVFrame.AnchorPoint = Vector2.new(0.5, 0.5)
-Combat.FOVFrame.Position = UDim2.fromScale(0.5, 0.5)
-Combat.FOVFrame.Size = UDim2.fromOffset(240, 240)
-Combat.FOVFrame.BackgroundTransparency = 1
-Combat.FOVFrame.Visible = false
-Combat.FOVFrame.Parent = Combat.Gui
-Instance.new("UICorner", Combat.FOVFrame).CornerRadius = UDim.new(1, 0)
-Combat.FOVStroke = Instance.new("UIStroke", Combat.FOVFrame)
-Combat.FOVStroke.Thickness = 1.5
-Combat.FOVStroke.Transparency = 0.25
-
-Combat.CrosshairFrame = Instance.new("Frame")
-Combat.CrosshairFrame.AnchorPoint = Vector2.new(0.5, 0.5)
-Combat.CrosshairFrame.Position = UDim2.fromScale(0.5, 0.5)
-Combat.CrosshairFrame.Size = UDim2.fromOffset(40, 40)
-Combat.CrosshairFrame.BackgroundTransparency = 1
-Combat.CrosshairFrame.Visible = false
-Combat.CrosshairFrame.Parent = Combat.Gui
-Combat.CrosshairLines = {}
+end
+_0x8BA5.FOVFrame = Instance.new(string.char(70,114,97,109,101))
+_0x8BA5.FOVFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+_0x8BA5.FOVFrame.Position = UDim2.fromScale(0.5, 0.5)
+_0x8BA5.FOVFrame.Size = UDim2.fromOffset(240, 240)
+_0x8BA5.FOVFrame.BackgroundTransparency = 1
+_0x8BA5.FOVFrame.Visible = false
+_0x8BA5.FOVFrame.Parent = _0x8BA5.Gui
+Instance.new(string.char(85,73,67,111,114,110,101,114), _0x8BA5.FOVFrame).CornerRadius = UDim.new(1, 0)
+_0x8BA5.FOVStroke = Instance.new(string.char(85,73,83,116,114,111,107,101), _0x8BA5.FOVFrame)
+_0x8BA5.FOVStroke.Thickness = 1.5
+_0x8BA5.FOVStroke.Transparency = 0.25
+_0x8BA5.CrosshairFrame = Instance.new(string.char(70,114,97,109,101))
+_0x8BA5.CrosshairFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+_0x8BA5.CrosshairFrame.Position = UDim2.fromScale(0.5, 0.5)
+_0x8BA5.CrosshairFrame.Size = UDim2.fromOffset(40, 40)
+_0x8BA5.CrosshairFrame.BackgroundTransparency = 1
+_0x8BA5.CrosshairFrame.Visible = false
+_0x8BA5.CrosshairFrame.Parent = _0x8BA5.Gui
+_0x8BA5.CrosshairLines = {}
 for i = 1, 4 do
-    local line = Instance.new("Frame", Combat.CrosshairFrame)
-    line.AnchorPoint = Vector2.new(0.5, 0.5)
-    line.BorderSizePixel = 0
-    table.insert(Combat.CrosshairLines, line)
+local _0x908B = Instance.new(string.char(70,114,97,109,101), _0x8BA5.CrosshairFrame)
+_0x908B.AnchorPoint = Vector2.new(0.5, 0.5)
+_0x908B.BorderSizePixel = 0
+table.insert(_0x8BA5.CrosshairLines, _0x908B)
 end
-
-Combat.LockFrame = Instance.new("Frame")
-Combat.LockFrame.AnchorPoint = Vector2.new(0.5, 0.5)
-Combat.LockFrame.Size = UDim2.fromOffset(18, 18)
-Combat.LockFrame.Rotation = 45
-Combat.LockFrame.BackgroundTransparency = 1
-Combat.LockFrame.Visible = false
-Combat.LockFrame.Parent = Combat.Gui
-Combat.LockStroke = Instance.new("UIStroke", Combat.LockFrame)
-Combat.LockStroke.Thickness = 2
-Combat.LockStroke.Color = Color3.fromRGB(244, 63, 94)
-
-function Combat:IsVisible(targetPart, model)
-    local cam = Workspace.CurrentCamera
-    if not cam then return false end
-    local params = RaycastParams.new()
-    params.FilterType = Enum.RaycastFilterType.Exclude
-    params.FilterDescendantsInstances = { LocalPlayer and LocalPlayer.Character, cam }
-    params.IgnoreWater = true
-    local res = Workspace:Raycast(cam.CFrame.Position, targetPart.Position - cam.CFrame.Position, params)
-    if not res then return true end
-    if res.Instance and res.Instance:IsDescendantOf(model) then return true end
-    if res.Instance and (not res.Instance.CanCollide or res.Instance.Transparency >= 0.8) then return true end
-    return false
+_0x8BA5.LockFrame = Instance.new(string.char(70,114,97,109,101))
+_0x8BA5.LockFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+_0x8BA5.LockFrame.Size = UDim2.fromOffset(18, 18)
+_0x8BA5.LockFrame.Rotation = 45
+_0x8BA5.LockFrame.BackgroundTransparency = 1
+_0x8BA5.LockFrame.Visible = false
+_0x8BA5.LockFrame.Parent = _0x8BA5.Gui
+_0x8BA5.LockStroke = Instance.new(string.char(85,73,83,116,114,111,107,101), _0x8BA5.LockFrame)
+_0x8BA5.LockStroke.Thickness = 2
+_0x8BA5.LockStroke.Color = Color3.fromRGB(244, 63, 94)
+function _0x8BA5:IsVisible(targetPart, model)
+local _0xD88E = _0x4AF4.CurrentCamera
+if not _0xD88E then return false end
+local _0xCA06 = RaycastParams.new()
+_0xCA06.FilterType = Enum.RaycastFilterType.Exclude
+_0xCA06.FilterDescendantsInstances = { _0x8C8E and _0x8C8E.Character, _0xD88E }
+_0xCA06.IgnoreWater = true
+local _0x38C0 = _0x4AF4:Raycast(_0xD88E.CFrame.Position, targetPart.Position - _0xD88E.CFrame.Position, _0xCA06)
+if not _0x38C0 then return true end
+if _0x38C0.Instance and _0x38C0.Instance:IsDescendantOf(model) then return true end
+if _0x38C0.Instance and (not _0x38C0.Instance.CanCollide or _0x38C0.Instance.Transparency >= 0.8) then return true end
+return false
 end
-
-function Combat:FindTarget()
-    local cfg = State.Combat
-    local cam = Workspace.CurrentCamera
-    if not cam then return nil, nil end
-    local center = cam.ViewportSize / 2
-    local bestModel, bestPart, bestScore = nil, nil, math.huge
-
-    local candidates = {}
-    for _, plr in ipairs(Players:GetPlayers()) do
-        if plr ~= LocalPlayer and plr.Character then
-            table.insert(candidates, plr.Character)
-        end
-    end
-    for obj, _ in pairs(ESP.Entries) do
-        if obj and obj.Parent and not Players:GetPlayerFromCharacter(obj) then
-            table.insert(candidates, obj)
-        end
-    end
-
-    for _, obj in ipairs(candidates) do
-        local hum = obj:FindFirstChildOfClass("Humanoid")
-        if hum and hum.Health > 0 then
-            if cfg.TeamCheck and ESP:IsTeammate(obj) then continue end
-            local part = obj:FindFirstChild(cfg.TargetPart) or obj:FindFirstChild("Head") or obj:FindFirstChild("HumanoidRootPart")
-            if part and part:IsA("BasePart") then
-                local wDist = (part.Position - cam.CFrame.Position).Magnitude
-                if wDist <= (cfg.MaxDistance or 350) then
-                    local sPos, onScreen = cam:WorldToViewportPoint(part.Position)
-                    if onScreen and sPos.Z > 0 then
-                        local fDist = (Vector2.new(sPos.X, sPos.Y) - center).Magnitude
-                        if fDist <= (cfg.FOV or 120) and (not cfg.VisibilityCheck or self:IsVisible(part, obj)) then
-                            local score = (cfg.TargetSelection == "Closest Distance") and wDist or fDist
-                            if score < bestScore then
-                                bestScore, bestModel, bestPart = score, obj, part
-                            end
-                        end
-                    end
-                end
-            end
-        end
-    end
-    return bestModel, bestPart
+function _0x8BA5:FindTarget()
+local _0xE62F = _0xF2B9.Combat
+local _0xD88E = _0x4AF4.CurrentCamera
+if not _0xD88E then return nil, nil end
+local _0xD2C1 = _0xD88E.ViewportSize / 2
+local _0xCB19, _0xA7A1, _0x0DA8 = nil, nil, math.huge
+local _0x61AF = {}
+for _, plr in ipairs(_0x959E:GetPlayers()) do
+if plr ~= _0x8C8E and plr.Character then
+table.insert(_0x61AF, plr.Character)
 end
-
-local function isKeyCode(val)
-    return typeof(val) == "EnumItem" and tostring(val.EnumType) == "Enum.KeyCode"
 end
-
-table.insert(Combat.Connections, UserInputService.InputBegan:Connect(function(input, gp)
-    local aimKey = State.Combat.AimKey
-    if not gp and isKeyCode(aimKey) and input.KeyCode == aimKey and State.Combat.AimMode == "Toggle" then
-        Combat.ToggleActive = not Combat.ToggleActive
-    end
-end))
-
---// 5. Player & World Utilities
-local OriginalLighting = {
-    Ambient = Lighting.Ambient,
-    Brightness = Lighting.Brightness,
-    ClockTime = Lighting.ClockTime,
+for obj, _ in pairs(_0x1B8A.Entries) do
+if obj and obj.Parent and not _0x959E:GetPlayerFromCharacter(obj) then
+table.insert(_0x61AF, obj)
+end
+end
+for _, obj in ipairs(_0x61AF) do
+local _0x8369 = obj:FindFirstChildOfClass(string.char(72,117,109,97,110,111,105,100))
+if _0x8369 and _0x8369.Health > 0 then
+if _0xE62F.TeamCheck and _0x1B8A:IsTeammate(obj) then continue end
+local _0x1707 = obj:FindFirstChild(_0xE62F.TargetPart) or obj:FindFirstChild(string.char(72,101,97,100)) or obj:FindFirstChild(string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116))
+if _0x1707 and _0x1707:IsA(string.char(66,97,115,101,80,97,114,116)) then
+local _0x0EE2 = (_0x1707.Position - _0xD88E.CFrame.Position).Magnitude
+if _0x0EE2 <= (_0xE62F.MaxDistance or 350) then
+local _0x701E, _0x0E0B = _0xD88E:WorldToViewportPoint(_0x1707.Position)
+if _0x0E0B and _0x701E.Z > 0 then
+local _0x4527 = (Vector2.new(_0x701E.X, _0x701E.Y) - _0xD2C1).Magnitude
+if _0x4527 <= (_0xE62F.FOV or 120) and (not _0xE62F.VisibilityCheck or self:IsVisible(_0x1707, obj)) then
+local _0xA94B = (_0xE62F.TargetSelection ==string.char(67,108,111,115,101,115,116,32,68,105,115,116,97,110,99,101)) and _0x0EE2 or _0x4527
+if _0xA94B < _0x0DA8 then
+_0x0DA8, _0xCB19, _0xA7A1 = _0xA94B, obj, _0x1707
+end
+end
+end
+end
+end
+end
+end
+return _0xCB19, _0xA7A1
+end
+local function _0xFFC6(val)
+return typeof(val) ==string.char(69,110,117,109,73,116,101,109)and tostring(val.EnumType) ==string.char(69,110,117,109,46,75,101,121,67,111,100,101)end
+table.insert(_0x8BA5.Connections, _0x57CA.InputBegan:Connect(function(input, gp)
+local _0x53E9 = _0xF2B9.Combat.AimKey
+if not gp and _0xFFC6(_0x53E9) and input.KeyCode == _0x53E9 and _0xF2B9.Combat.AimMode ==string.char(84,111,103,103,108,101)then
+_0x8BA5.ToggleActive = not _0x8BA5.ToggleActive
+end
+end))local _0xD5A9 = {
+Ambient = _0x4D10.Ambient,
+Brightness = _0x4D10.Brightness,
+ClockTime = _0x4D10.ClockTime,
 }
-local WorldHighlights = {}
-
-local function applyMovement()
-    local char = LocalPlayer and LocalPlayer.Character
-    if char then
-        local hum = char:FindFirstChildOfClass("Humanoid")
-        if hum then
-            hum.WalkSpeed = State.Player.WalkSpeed
-            hum.UseJumpPower = true
-            hum.JumpPower = State.Player.JumpPower
-        end
-    end
-    if Workspace.CurrentCamera then
-        Workspace.CurrentCamera.FieldOfView = State.Player.FieldOfView
-    end
+local _0xB3AB = {}
+local function _0x7F73()
+local _0x8972 = _0x8C8E and _0x8C8E.Character
+if _0x8972 then
+local _0x8369 = _0x8972:FindFirstChildOfClass(string.char(72,117,109,97,110,111,105,100))
+if _0x8369 then
+_0x8369.WalkSpeed = _0xF2B9.Player.WalkSpeed
+_0x8369.UseJumpPower = true
+_0x8369.JumpPower = _0xF2B9.Player.JumpPower
 end
-
-local function applyLighting()
-    if not State.World.ApplyLighting then return end
-    Lighting.Ambient = State.World.Ambient
-    Lighting.Brightness = State.World.Brightness
-    Lighting.ClockTime = State.World.ClockTime
 end
-
-local function restoreLighting()
-    Lighting.Ambient = OriginalLighting.Ambient
-    Lighting.Brightness = OriginalLighting.Brightness
-    Lighting.ClockTime = OriginalLighting.ClockTime
+if _0x4AF4.CurrentCamera then
+_0x4AF4.CurrentCamera.FieldOfView = _0xF2B9.Player.FieldOfView
 end
-
-local function toggleObjectHighlights(enabled)
-    for _, hl in ipairs(WorldHighlights) do
-        if hl and hl.Parent then hl:Destroy() end
-    end
-    table.clear(WorldHighlights)
-    if not enabled then return end
-    for _, obj in ipairs(Workspace:GetDescendants()) do
-        if obj:IsA("ProximityPrompt") or obj:IsA("ClickDetector") then
-            local target = obj.Parent
-            if target and (target:IsA("BasePart") or target:IsA("Model")) then
-                local hl = Instance.new("Highlight", target)
-                hl.FillColor = Color3.fromRGB(96, 165, 250)
-                hl.OutlineColor = Color3.fromRGB(139, 92, 246)
-                hl.FillTransparency = 0.6
-                table.insert(WorldHighlights, hl)
-            end
-        end
-    end
 end
-
---// 6. Dynamic Game & Avatar Info
-local gameName = "Robber Run"
+local function _0x2031()
+if not _0xF2B9.World.ApplyLighting then return end
+_0x4D10.Ambient = _0xF2B9.World.Ambient
+_0x4D10.Brightness = _0xF2B9.World.Brightness
+_0x4D10.ClockTime = _0xF2B9.World.ClockTime
+end
+local function _0x3C64()
+_0x4D10.Ambient = _0xD5A9.Ambient
+_0x4D10.Brightness = _0xD5A9.Brightness
+_0x4D10.ClockTime = _0xD5A9.ClockTime
+end
+local function _0x07CE(enabled)
+for _, _0xE3EF in ipairs(_0xB3AB) do
+if _0xE3EF and _0xE3EF.Parent then _0xE3EF:Destroy() end
+end
+table.clear(_0xB3AB)
+if not enabled then return end
+for _, obj in ipairs(_0x4AF4:GetDescendants()) do
+if obj:IsA(string.char(80,114,111,120,105,109,105,116,121,80,114,111,109,112,116)) or obj:IsA(string.char(67,108,105,99,107,68,101,116,101,99,116,111,114)) then
+local _0xC3BB = obj.Parent
+if _0xC3BB and (_0xC3BB:IsA(string.char(66,97,115,101,80,97,114,116)) or _0xC3BB:IsA(string.char(77,111,100,101,108))) then
+local _0xE3EF = Instance.new(string.char(72,105,103,104,108,105,103,104,116), _0xC3BB)
+_0xE3EF.FillColor = Color3.fromRGB(96, 165, 250)
+_0xE3EF.OutlineColor = Color3.fromRGB(139, 92, 246)
+_0xE3EF.FillTransparency = 0.6
+table.insert(_0xB3AB, _0xE3EF)
+end
+end
+end
+endlocal _0x8224 =string.char(82,111,98,98,101,114,32,82,117,110)pcall(function()
+if game.PlaceId and game.PlaceId > 0 then
+local _0xBD7A = _0xADAC:GetProductInfo(game.PlaceId)
+if _0xBD7A and _0xBD7A.Name then _0x8224 = _0xBD7A.Name end
+end
+end)
+local _0xAF43 =""pcall(function()
+if _0x8C8E then
+_0xAF43 = _0x959E:GetUserThumbnailAsync(_0x8C8E.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150)
+end
+end)
+local function _0x4AD7()
+local _0x5AF9 = game.JobId
+return (_0x5AF9 and _0x5AF9 ~="") and (string.sub(_0x5AF9, 1, 8) ..string.char(46,46,46)) orstring.char(83,116,117,100,105,111,45,76,111,99,97,108)endlocal _0xD82E = _0x7F17:CreateWindow({
+Title = _0x5A6C.Name,
+Subtitle = _0x5A6C.Subtitle,
+Icon =string.char(115,112,97,114,107,108,101,115),
+Folder = _0x5A6C.Folder,
+Size = UDim2.fromOffset(800, 540),
+MinSize = Vector2.new(560, 380),
+SidebarWidth = 170,
+ToggleKey = Enum.KeyCode.RightShift,
+Theme =string.char(83,97,112,112,104,105,114,101),
+ThemeOverrides = {
+Accent = Color3.fromRGB(99, 102, 241),
+Background = Color3.fromRGB(11, 15, 26),
+},
+Profile = {
+Name = _0x8C8E and _0x8C8E.Name orstring.char(80,108,97,121,101,114,110,97,109,101),
+Subtitle =string.char(83,116,97,110,100,97,114,100,32,65,99,99,101,115,115),
+Avatar = _0xAF43,
+},
+})local _0x6A07 = _0xD82E:Tab({ Title =string.char(72,111,109,101), Icon =string.char(104,111,109,101), Columns = 2 })
+local _0x7D41 = _0x6A07:Section({ Title =string.char(87,101,108,99,111,109,101)})
+_0x7D41:Paragraph({
+Title =string.char(71,105,119,114,103,120,107,104,115,115,87,101,115,116,39,115,32,72,117,98),
+Content =string.char(87,101,108,99,111,109,101,32,116,111,32,121,111,117,114,32,82,111,98,98,101,114,32,82,117,110,32,116,101,115,116,105,110,103,32,101,110,118,105,114,111,110,109,101,110,116,46,10,80,114,111,102,105,108,101,58,32).. (_0x8C8E and _0x8C8E.Name orstring.char(80,108,97,121,101,114,110,97,109,101)) ..string.char(32,40,83,116,97,110,100,97,114,100,32,65,99,99,101,115,115,41),
+})
+_0x7D41:Button({
+Title =string.char(83,101,110,100,32,84,101,115,116,32,78,111,116,105,102,105,99,97,116,105,111,110),
+Callback = function()
+_0x4384(string.char(71,105,119,114,103,120,107,104,115,115,87,101,115,116,39,115,32,72,117,98),string.char(83,121,115,116,101,109,32,111,112,101,114,97,116,105,111,110,97,108,32,105,110,32,82,111,98,98,101,114,32,82,117,110,46),string.char(83,117,99,99,101,115,115))
+end,
+})
+local _0x1837 = _0x6A07:Section({ Title =string.char(83,101,115,115,105,111,110,32,38,32,83,101,114,118,101,114,32,73,110,102,111)})
+_0x1837:Label({ Title =string.char(85,115,101,114,110,97,109,101,58,32).. (_0x8C8E and _0x8C8E.Name orstring.char(80,108,97,121,101,114,110,97,109,101)) })
+_0x1837:Label({ Title =string.char(71,97,109,101,58,32).. _0x8224 })
+local _0x8170 = _0x1837:Label({ Title =string.char(80,108,97,121,101,114,115,58,32).. #_0x959E:GetPlayers() })
+_0x1837:Label({ Title =string.char(83,101,114,118,101,114,32,74,111,98,73,100,58,32).. _0x4AD7() })
+local _0x1EC5 = _0x1837:Label({ Title =string.char(70,80,83,58,32,67,97,108,99,117,108,97,116,105,110,103,46,46,46)})
+local _0xDF2A = _0x1837:Label({ Title =string.char(80,105,110,103,58,32,67,97,108,99,117,108,97,116,105,110,103,46,46,46)})
+_0x1837:Label({ Title = string.format(string.char(72,117,98,32,118,37,115,32,124,32,70,114,97,109,101,119,111,114,107,32,118,37,115), _0x5A6C.Version, _0x5A6C.FrameworkVersion) })
+_0x1837:Label({ Title =string.char(68,97,116,101,58,32).. os.date(string.char(37,89,45,37,109,45,37,100,32,37,72,58,37,77)) })local _0x5187 = _0xD82E:Tab({ Title =string.char(69,83,80), Icon =string.char(101,121,101), Columns = 2 })
+local _0xF88D = _0x5187:SubTab({ Title =string.char(80,108,97,121,101,114,115), Icon =string.char(117,115,101,114,115)})
+local _0x5469 = _0xF88D:Section({ Title =string.char(80,108,97,121,101,114,32,38,32,78,80,67,32,69,83,80)})
+_0x5469:Toggle({ Title =string.char(69,110,97,98,108,101,32,80,108,97,121,101,114,32,69,83,80), Default = _0xF2B9.ESP.Enabled, Flag =string.char(69,83,80,95,69,110,97,98,108,101,100), Callback = function(v) _0xF2B9.ESP.Enabled = v end })
+_0x5469:Toggle({ Title =string.char(84,97,114,103,101,116,32,83,116,117,100,105,111,32,84,101,115,116,32,68,117,109,109,105,101,115,32,47,32,78,80,67,115), Default = _0xF2B9.ESP.TargetTestDummies, Flag =string.char(69,83,80,95,68,117,109,109,105,101,115), Callback = function(v) _0xF2B9.ESP.TargetTestDummies = v end })
+_0x5469:Toggle({ Title =string.char(80,108,97,121,101,114,32,78,97,109,101,115), Default = _0xF2B9.ESP.Names, Flag =string.char(69,83,80,95,78,97,109,101,115), Callback = function(v) _0xF2B9.ESP.Names = v end })
+_0x5469:Toggle({ Title =string.char(68,105,115,112,108,97,121,32,85,115,101,114,110,97,109,101), Default = _0xF2B9.ESP.Username, Flag =string.char(69,83,80,95,85,115,101,114,110,97,109,101), Callback = function(v) _0xF2B9.ESP.Username = v end })
+_0x5469:Toggle({ Title =string.char(68,105,115,112,108,97,121,32,68,105,115,112,108,97,121,78,97,109,101), Default = _0xF2B9.ESP.DisplayName, Flag =string.char(69,83,80,95,68,105,115,112,108,97,121,78,97,109,101), Callback = function(v) _0xF2B9.ESP.DisplayName = v end })
+_0x5469:Toggle({ Title =string.char(80,108,97,121,101,114,32,68,105,115,116,97,110,99,101,32,40,83,116,117,100,115,41), Default = _0xF2B9.ESP.Distance, Flag =string.char(69,83,80,95,68,105,115,116,97,110,99,101), Callback = function(v) _0xF2B9.ESP.Distance = v end })
+_0x5469:Toggle({ Title =string.char(72,105,103,104,108,105,103,104,116,32,80,108,97,121,101,114,115), Default = _0xF2B9.ESP.HighlightPlayers, Flag =string.char(69,83,80,95,72,105,103,104,108,105,103,104,116), Callback = function(v) _0xF2B9.ESP.HighlightPlayers = v end })
+local _0xA1E4 = _0xF88D:Section({ Title =string.char(70,105,108,116,101,114,115,32,38,32,68,101,116,97,105,108,115)})
+_0xA1E4:Toggle({ Title =string.char(80,108,97,121,101,114,32,66,111,120,101,115), Default = _0xF2B9.ESP.Boxes, Flag =string.char(69,83,80,95,66,111,120,101,115), Callback = function(v) _0xF2B9.ESP.Boxes = v end })
+_0xA1E4:Toggle({ Title =string.char(67,111,114,110,101,114,32,66,111,120,101,115), Default = _0xF2B9.ESP.CornerBoxes, Flag =string.char(69,83,80,95,67,111,114,110,101,114,66,111,120,101,115), Callback = function(v) _0xF2B9.ESP.CornerBoxes = v end })
+_0xA1E4:Toggle({ Title =string.char(68,105,115,112,108,97,121,32,69,113,117,105,112,109,101,110,116), Default = _0xF2B9.ESP.Equipment, Flag =string.char(69,83,80,95,69,113,117,105,112,109,101,110,116), Callback = function(v) _0xF2B9.ESP.Equipment = v end })
+_0xA1E4:Toggle({ Title =string.char(68,105,115,112,108,97,121,32,80,108,97,121,101,114,32,83,116,97,116,117,115), Default = _0xF2B9.ESP.Status, Flag =string.char(69,83,80,95,83,116,97,116,117,115), Callback = function(v) _0xF2B9.ESP.Status = v end })
+_0xA1E4:Toggle({ Title =string.char(84,101,97,109,32,67,104,101,99,107), Default = _0xF2B9.ESP.TeamCheck, Flag =string.char(69,83,80,95,84,101,97,109,67,104,101,99,107), Callback = function(v) _0xF2B9.ESP.TeamCheck = v end })
+_0xA1E4:Toggle({ Title =string.char(83,104,111,119,32,84,101,97,109,109,97,116,101,115), Default = _0xF2B9.ESP.ShowTeammates, Flag =string.char(69,83,80,95,83,104,111,119,84,101,97,109,109,97,116,101,115), Callback = function(v) _0xF2B9.ESP.ShowTeammates = v end })
+local _0xEB1A = _0x5187:SubTab({ Title =string.char(83,107,101,108,101,116,111,110), Icon =string.char(98,111,110,101)}):Section({ Title =string.char(83,107,101,108,101,116,111,110,32,38,32,72,101,97,100)})
+_0xEB1A:Toggle({ Title =string.char(83,107,101,108,101,116,111,110,32,69,83,80), Default = _0xF2B9.ESP.Skeleton, Flag =string.char(69,83,80,95,83,107,101,108,101,116,111,110), Callback = function(v) _0xF2B9.ESP.Skeleton = v end })
+_0xEB1A:Toggle({ Title =string.char(72,101,97,100,32,67,105,114,99,108,101,115), Default = _0xF2B9.ESP.HeadCircles, Flag =string.char(69,83,80,95,72,101,97,100,67,105,114,99,108,101,115), Callback = function(v) _0xF2B9.ESP.HeadCircles = v end })
+_0xEB1A:ColorPicker({ Title =string.char(83,107,101,108,101,116,111,110,32,67,111,108,111,114), Default = _0xF2B9.ESP.Colors.Skeleton, Flag =string.char(69,83,80,95,83,107,101,108,67,111,108), Callback = function(c) _0xF2B9.ESP.Colors.Skeleton = c end })
+local _0x4270 = _0x5187:SubTab({ Title =string.char(84,114,97,99,101,114,115), Icon =string.char(109,111,118,101,45,117,112,45,114,105,103,104,116)}):Section({ Title =string.char(84,114,97,99,101,114,32,83,101,116,116,105,110,103,115)})
+_0x4270:Toggle({ Title =string.char(80,108,97,121,101,114,32,84,114,97,99,101,114,115), Default = _0xF2B9.ESP.Tracers, Flag =string.char(69,83,80,95,84,114,97,99,101,114,115), Callback = function(v) _0xF2B9.ESP.Tracers = v end })
+_0x4270:ColorPicker({ Title =string.char(84,114,97,99,101,114,32,67,111,108,111,114), Default = _0xF2B9.ESP.Colors.Tracer, Flag =string.char(69,83,80,95,84,114,97,99,101,114,67,111,108), Callback = function(c) _0xF2B9.ESP.Colors.Tracer = c end })
+local _0xD0A7 = _0x5187:SubTab({ Title =string.char(72,101,97,108,116,104), Icon =string.char(104,101,97,114,116)}):Section({ Title =string.char(72,101,97,108,116,104,32,68,105,115,112,108,97,121)})
+_0xD0A7:Toggle({ Title =string.char(80,108,97,121,101,114,32,72,101,97,108,116,104), Default = _0xF2B9.ESP.Health, Flag =string.char(69,83,80,95,72,101,97,108,116,104), Callback = function(v) _0xF2B9.ESP.Health = v end })
+_0xD0A7:Toggle({ Title =string.char(72,101,97,108,116,104,32,66,97,114,115), Default = _0xF2B9.ESP.HealthBars, Flag =string.char(69,83,80,95,72,101,97,108,116,104,66,97,114,115), Callback = function(v) _0xF2B9.ESP.HealthBars = v end })
+_0xD0A7:Toggle({ Title =string.char(72,101,97,108,116,104,32,80,101,114,99,101,110,116,97,103,101), Default = _0xF2B9.ESP.HealthPercent, Flag =string.char(69,83,80,95,72,101,97,108,116,104,80,99,116), Callback = function(v) _0xF2B9.ESP.HealthPercent = v end })
+local _0x108E = _0x5187:SubTab({ Title =string.char(67,117,115,116,111,109,105,122,97,116,105,111,110), Icon =string.char(112,97,108,101,116,116,101)}):Section({ Title =string.char(65,112,112,101,97,114,97,110,99,101,32,38,32,80,101,114,102,111,114,109,97,110,99,101)})
+_0x108E:Toggle({ Title =string.char(82,97,105,110,98,111,119,32,69,83,80), Default = _0xF2B9.ESP.Rainbow, Flag =string.char(69,83,80,95,82,97,105,110,98,111,119), Callback = function(v) _0xF2B9.ESP.Rainbow = v end })
+_0x108E:Dropdown({ Title =string.char(69,83,80,32,83,116,121,108,101), Values = {string.char(50,68,32,66,111,120),string.char(67,111,114,110,101,114,32,66,111,120),string.char(72,105,103,104,108,105,103,104,116,32,79,110,108,121)}, Default = _0xF2B9.ESP.Style, Flag =string.char(69,83,80,95,83,116,121,108,101), Callback = function(v) _0xF2B9.ESP.Style = v end })
+_0x108E:ColorPicker({ Title =string.char(69,83,80,32,67,111,108,111,114), Default = _0xF2B9.ESP.Colors.ESP, Flag =string.char(69,83,80,95,67,111,108,111,114), Callback = function(c) _0xF2B9.ESP.Colors.ESP = c end })
+_0x108E:ColorPicker({ Title =string.char(84,101,120,116,32,67,111,108,111,114), Default = _0xF2B9.ESP.Colors.Text, Flag =string.char(69,83,80,95,84,101,120,116,67,111,108), Callback = function(c) _0xF2B9.ESP.Colors.Text = c end })
+_0x108E:ColorPicker({ Title =string.char(66,111,120,32,67,111,108,111,114), Default = _0xF2B9.ESP.Colors.Box, Flag =string.char(69,83,80,95,66,111,120,67,111,108), Callback = function(c) _0xF2B9.ESP.Colors.Box = c end })
+_0x108E:Slider({ Title =string.char(77,97,120,105,109,117,109,32,69,83,80,32,68,105,115,116,97,110,99,101), Min = 50, Max = 2000, Default = _0xF2B9.ESP.MaxDistance, Rounding = 0, Flag =string.char(69,83,80,95,77,97,120,68,105,115,116), Callback = function(v) _0xF2B9.ESP.MaxDistance = v end })
+_0x108E:Slider({ Title =string.char(69,83,80,32,84,101,120,116,32,83,105,122,101), Min = 10, Max = 24, Default = _0xF2B9.ESP.TextSize, Rounding = 0, Flag =string.char(69,83,80,95,84,101,120,116,83,105,122,101), Callback = function(v) _0xF2B9.ESP.TextSize = v end })
+_0x108E:Slider({ Title =string.char(69,83,80,32,84,114,97,110,115,112,97,114,101,110,99,121), Min = 0, Max = 1, Default = _0xF2B9.ESP.Transparency, Rounding = 2, Flag =string.char(69,83,80,95,84,114,97,110,115), Callback = function(v) _0xF2B9.ESP.Transparency = v end })
+_0x108E:Slider({ Title =string.char(82,101,102,114,101,115,104,32,73,110,116,101,114,118,97,108,32,40,115,41), Min = 0.01, Max = 0.5, Default = _0xF2B9.ESP.RefreshInterval, Rounding = 2, Flag =string.char(69,83,80,95,82,101,102,114,101,115,104), Callback = function(v) _0xF2B9.ESP.RefreshInterval = v end })local _0xDC44 = _0xD82E:Tab({ Title =string.char(67,111,109,98,97,116), Icon =string.char(99,114,111,115,115,104,97,105,114), Columns = 2 })
+local _0xEEE5 = _0xDC44:SubTab({ Title =string.char(65,105,109,98,111,116), Icon =string.char(116,97,114,103,101,116)}):Section({ Title =string.char(65,105,109,98,111,116,32,83,101,116,116,105,110,103,115,32,40,83,116,117,100,105,111,32,84,101,115,116,41)})
+_0xEEE5:Toggle({ Title =string.char(69,110,97,98,108,101,32,65,105,109,98,111,116), Default = _0xF2B9.Combat.AimbotEnabled, Flag =string.char(67,111,109,98,97,116,95,65,105,109,98,111,116), Callback = function(v) _0xF2B9.Combat.AimbotEnabled = v end })
+_0xEEE5:Keybind({ Title =string.char(65,105,109,32,75,101,121,98,105,110,100), Default = _0xF2B9.Combat.AimKey, Flag =string.char(67,111,109,98,97,116,95,65,105,109,75,101,121), Callback = function(k) if _0xFFC6(k) then _0xF2B9.Combat.AimKey = k end end })
+_0xEEE5:Dropdown({ Title =string.char(65,105,109,32,77,111,100,101), Values = {string.char(72,111,108,100),string.char(84,111,103,103,108,101),string.char(65,108,119,97,121,115)}, Default = _0xF2B9.Combat.AimMode, Flag =string.char(67,111,109,98,97,116,95,65,105,109,77,111,100,101), Callback = function(v) _0xF2B9.Combat.AimMode = v end })
+_0xEEE5:Dropdown({ Title =string.char(84,97,114,103,101,116,32,83,101,108,101,99,116,105,111,110), Values = {string.char(78,101,97,114,101,115,116,32,116,111,32,67,114,111,115,115,104,97,105,114),string.char(67,108,111,115,101,115,116,32,68,105,115,116,97,110,99,101)}, Default = _0xF2B9.Combat.TargetSelection, Flag =string.char(67,111,109,98,97,116,95,83,101,108), Callback = function(v) _0xF2B9.Combat.TargetSelection = v end })
+_0xEEE5:Dropdown({ Title =string.char(84,97,114,103,101,116,32,80,97,114,116), Values = {string.char(72,101,97,100),string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116),string.char(85,112,112,101,114,84,111,114,115,111)}, Default = _0xF2B9.Combat.TargetPart, Flag =string.char(67,111,109,98,97,116,95,80,97,114,116), Callback = function(v) _0xF2B9.Combat.TargetPart = v end })
+_0xEEE5:Slider({ Title =string.char(83,109,111,111,116,104,110,101,115,115), Min = 0.05, Max = 1, Default = _0xF2B9.Combat.Smoothness, Rounding = 2, Flag =string.char(67,111,109,98,97,116,95,83,109,111,111,116,104), Callback = function(v) _0xF2B9.Combat.Smoothness = v end })
+local _0x3B34 = _0xEEE5:Label({ Title =string.char(84,97,114,103,101,116,58,32,78,111,110,101)})
+local _0xF9ED = _0xDC44:SubTab({ Title =string.char(65,105,109,32,65,115,115,105,115,116), Icon =string.char(99,111,109,112,97,115,115)}):Section({ Title =string.char(65,115,115,105,115,116,32,38,32,83,101,110,115,105,116,105,118,105,116,121)})
+_0xF9ED:Toggle({ Title =string.char(69,110,97,98,108,101,32,65,105,109,32,65,115,115,105,115,116), Default = _0xF2B9.Combat.AimAssist, Flag =string.char(67,111,109,98,97,116,95,65,115,115,105,115,116), Callback = function(v) _0xF2B9.Combat.AimAssist = v end })
+_0xF9ED:Slider({ Title =string.char(65,115,115,105,115,116,32,83,116,114,101,110,103,116,104), Min = 0.05, Max = 0.5, Default = _0xF2B9.Combat.AimAssistStrength, Rounding = 2, Flag =string.char(67,111,109,98,97,116,95,65,115,115,105,115,116,83,116,114), Callback = function(v) _0xF2B9.Combat.AimAssistStrength = v end })
+_0xF9ED:Toggle({ Title =string.char(82,101,99,111,105,108,32,80,114,101,118,105,101,119), Default = _0xF2B9.Combat.RecoilPreview, Flag =string.char(67,111,109,98,97,116,95,82,101,99,111,105,108), Callback = function(v) _0xF2B9.Combat.RecoilPreview = v end })
+_0xF9ED:Slider({ Title =string.char(83,101,110,115,105,116,105,118,105,116,121), Min = 0.1, Max = 3.0, Default = _0xF2B9.Combat.Sensitivity, Rounding = 2, Flag =string.char(67,111,109,98,97,116,95,83,101,110,115), Callback = function(v) _0xF2B9.Combat.Sensitivity = v end })
+local _0x9578 = _0xDC44:SubTab({ Title =string.char(70,79,86), Icon =string.char(99,105,114,99,108,101)}):Section({ Title =string.char(70,79,86,32,67,105,114,99,108,101)})
+_0x9578:Toggle({ Title =string.char(83,104,111,119,32,70,79,86,32,67,105,114,99,108,101), Default = _0xF2B9.Combat.ShowFOV, Flag =string.char(67,111,109,98,97,116,95,83,104,111,119,70,79,86), Callback = function(v) _0xF2B9.Combat.ShowFOV = v end })
+_0x9578:Slider({ Title =string.char(70,79,86,32,82,97,100,105,117,115), Min = 20, Max = 400, Default = _0xF2B9.Combat.FOV, Rounding = 0, Flag =string.char(67,111,109,98,97,116,95,70,79,86), Callback = function(v) _0xF2B9.Combat.FOV = v end })
+_0x9578:ColorPicker({ Title =string.char(70,79,86,32,67,111,108,111,114), Default = _0xF2B9.Combat.FOVColor, Flag =string.char(67,111,109,98,97,116,95,70,79,86,67,111,108), Callback = function(c) _0xF2B9.Combat.FOVColor = c end })
+local _0x36FB = _0xDC44:SubTab({ Title =string.char(67,114,111,115,115,104,97,105,114), Icon =string.char(112,108,117,115)}):Section({ Title =string.char(67,117,115,116,111,109,32,67,114,111,115,115,104,97,105,114)})
+_0x36FB:Toggle({ Title =string.char(69,110,97,98,108,101,32,67,114,111,115,115,104,97,105,114), Default = _0xF2B9.Combat.CrosshairEnabled, Flag =string.char(67,111,109,98,97,116,95,67,114,111,115,115,104,97,105,114), Callback = function(v) _0xF2B9.Combat.CrosshairEnabled = v end })
+_0x36FB:Slider({ Title =string.char(67,114,111,115,115,104,97,105,114,32,83,105,122,101), Min = 4, Max = 30, Default = _0xF2B9.Combat.CrosshairSize, Rounding = 0, Flag =string.char(67,111,109,98,97,116,95,67,72,83,105,122,101), Callback = function(v) _0xF2B9.Combat.CrosshairSize = v end })
+_0x36FB:ColorPicker({ Title =string.char(67,114,111,115,115,104,97,105,114,32,67,111,108,111,114), Default = _0xF2B9.Combat.CrosshairColor, Flag =string.char(67,111,109,98,97,116,95,67,72,67,111,108), Callback = function(c) _0xF2B9.Combat.CrosshairColor = c end })
+_0x36FB:Slider({ Title =string.char(67,114,111,115,115,104,97,105,114,32,79,112,97,99,105,116,121), Min = 0.1, Max = 1, Default = _0xF2B9.Combat.CrosshairOpacity, Rounding = 2, Flag =string.char(67,111,109,98,97,116,95,67,72,79,112), Callback = function(v) _0xF2B9.Combat.CrosshairOpacity = v end })
+local _0x9580 = _0xDC44:SubTab({ Title =string.char(65,100,118,97,110,99,101,100), Icon =string.char(115,108,105,100,101,114,115)}):Section({ Title =string.char(67,104,101,99,107,115,32,38,32,80,114,101,100,105,99,116,105,111,110)})
+_0x9580:Toggle({ Title =string.char(80,114,101,100,105,99,116,105,111,110), Default = _0xF2B9.Combat.Prediction, Flag =string.char(67,111,109,98,97,116,95,80,114,101,100), Callback = function(v) _0xF2B9.Combat.Prediction = v end })
+_0x9580:Slider({ Title =string.char(77,97,120,105,109,117,109,32,65,105,109,32,68,105,115,116,97,110,99,101), Min = 50, Max = 1500, Default = _0xF2B9.Combat.MaxDistance, Rounding = 0, Flag =string.char(67,111,109,98,97,116,95,77,97,120,68,105,115,116), Callback = function(v) _0xF2B9.Combat.MaxDistance = v end })
+_0x9580:Toggle({ Title =string.char(86,105,115,105,98,105,108,105,116,121,32,67,104,101,99,107), Default = _0xF2B9.Combat.VisibilityCheck, Flag =string.char(67,111,109,98,97,116,95,86,105,115), Callback = function(v) _0xF2B9.Combat.VisibilityCheck = v end })
+_0x9580:Toggle({ Title =string.char(84,101,97,109,32,67,104,101,99,107), Default = _0xF2B9.Combat.TeamCheck, Flag =string.char(67,111,109,98,97,116,95,84,101,97,109), Callback = function(v) _0xF2B9.Combat.TeamCheck = v end })
+_0x9580:Toggle({ Title =string.char(84,97,114,103,101,116,32,76,111,99,107,32,73,110,100,105,99,97,116,111,114), Default = _0xF2B9.Combat.TargetLockIndicator, Flag =string.char(67,111,109,98,97,116,95,76,111,99,107), Callback = function(v) _0xF2B9.Combat.TargetLockIndicator = v end })local _0x0488 = _0xD82E:Tab({ Title =string.char(80,108,97,121,101,114), Icon =string.char(117,115,101,114), Columns = 2 })
+local _0x0BEE = _0x0488:Section({ Title =string.char(67,104,97,114,97,99,116,101,114,32,83,116,97,116,117,115)})
+local _0x2471 = _0x0BEE:Label({ Title =string.char(83,116,97,116,117,115,58,32,65,108,105,118,101)})
+local _0x562E = _0x0BEE:Label({ Title =string.char(72,101,97,108,116,104,58,32,49,48,48,32,47,32,49,48,48)})
+local _0xDF93 = _0x0BEE:Label({ Title =string.char(80,111,115,105,116,105,111,110,58,32,48,44,32,48,44,32,48)})
+_0x0BEE:Button({
+Title =string.char(82,101,115,101,116,32,67,104,97,114,97,99,116,101,114,32,40,84,101,115,116,41),
+Callback = function()
+local _0x8369 = _0x8C8E and _0x8C8E.Character and _0x8C8E.Character:FindFirstChildOfClass(string.char(72,117,109,97,110,111,105,100))
+if _0x8369 then
+_0x8369.Health = 0
+_0x4384(string.char(80,108,97,121,101,114),string.char(67,104,97,114,97,99,116,101,114,32,114,101,115,101,116,32,116,114,105,103,103,101,114,101,100,46),string.char(73,110,102,111))
+end
+end,
+})
+local _0x05E1 = _0x0488:Section({ Title =string.char(77,111,118,101,109,101,110,116,32,80,114,101,118,105,101,119)})
+_0x05E1:Toggle({ Title =string.char(65,112,112,108,121,32,77,111,118,101,109,101,110,116,32,83,101,116,116,105,110,103,115), Default = _0xF2B9.Player.ApplyMovement, Flag =string.char(80,108,97,121,101,114,95,65,112,112,108,121), Callback = function(v) _0xF2B9.Player.ApplyMovement = v; if v then _0x7F73() end end })
+_0x05E1:Slider({ Title =string.char(87,97,108,107,83,112,101,101,100,32,80,114,101,118,105,101,119), Min = 8, Max = 100, Default = _0xF2B9.Player.WalkSpeed, Rounding = 0, Flag =string.char(80,108,97,121,101,114,95,87,83), Callback = function(v) _0xF2B9.Player.WalkSpeed = v; if _0xF2B9.Player.ApplyMovement then _0x7F73() end end })
+_0x05E1:Slider({ Title =string.char(74,117,109,112,80,111,119,101,114,32,80,114,101,118,105,101,119), Min = 20, Max = 200, Default = _0xF2B9.Player.JumpPower, Rounding = 0, Flag =string.char(80,108,97,121,101,114,95,74,80), Callback = function(v) _0xF2B9.Player.JumpPower = v; if _0xF2B9.Player.ApplyMovement then _0x7F73() end end })
+_0x05E1:Slider({ Title =string.char(70,105,101,108,100,32,111,102,32,86,105,101,119,32,80,114,101,118,105,101,119), Min = 40, Max = 120, Default = _0xF2B9.Player.FieldOfView, Rounding = 0, Flag =string.char(80,108,97,121,101,114,95,70,79,86), Callback = function(v) _0xF2B9.Player.FieldOfView = v; if _0xF2B9.Player.ApplyMovement then _0x7F73() end end })local _0xA9AF = _0xD82E:Tab({ Title =string.char(87,111,114,108,100), Icon =string.char(103,108,111,98,101), Columns = 2 })
+local _0x3E22 = _0xA9AF:Section({ Title =string.char(87,111,114,108,100,32,38,32,77,97,112,32,73,110,102,111)})
+_0x3E22:Label({ Title = string.format(string.char(87,111,114,107,115,112,97,99,101,32,67,104,105,108,100,114,101,110,58,32,37,100), #_0x4AF4:GetChildren()) })
+_0x3E22:Toggle({ Title =string.char(79,98,106,101,99,116,32,72,105,103,104,108,105,103,104,116,105,110,103,32,80,114,101,118,105,101,119), Default = _0xF2B9.World.HighlightObjects, Flag =string.char(87,111,114,108,100,95,72,76), Callback = function(v) _0xF2B9.World.HighlightObjects = v; _0x07CE(v) end })
+_0x3E22:Toggle({ Title =string.char(68,105,115,116,97,110,99,101,32,68,105,115,112,108,97,121), Default = _0xF2B9.World.ShowObjectDistance, Flag =string.char(87,111,114,108,100,95,68,105,115,116), Callback = function(v) _0xF2B9.World.ShowObjectDistance = v end })
+local _0xF77F = _0xA9AF:Section({ Title =string.char(76,105,103,104,116,105,110,103,32,80,114,101,118,105,101,119)})
+_0xF77F:Toggle({ Title =string.char(65,112,112,108,121,32,76,105,103,104,116,105,110,103,32,80,114,101,118,105,101,119), Default = _0xF2B9.World.ApplyLighting, Flag =string.char(87,111,114,108,100,95,65,112,112,108,121), Callback = function(v) _0xF2B9.World.ApplyLighting = v; if v then _0x2031() else _0x3C64() end end })
+_0xF77F:ColorPicker({ Title =string.char(65,109,98,105,101,110,116,32,67,111,108,111,114), Default = _0xF2B9.World.Ambient, Flag =string.char(87,111,114,108,100,95,65,109,98), Callback = function(c) _0xF2B9.World.Ambient = c; _0x2031() end })
+_0xF77F:Slider({ Title =string.char(66,114,105,103,104,116,110,101,115,115,32,80,114,101,118,105,101,119), Min = 0, Max = 10, Default = _0xF2B9.World.Brightness, Rounding = 1, Flag =string.char(87,111,114,108,100,95,66,114,105,103,104,116), Callback = function(v) _0xF2B9.World.Brightness = v; _0x2031() end })
+_0xF77F:Slider({ Title =string.char(84,105,109,101,45,111,102,45,68,97,121,32,80,114,101,118,105,101,119), Min = 0, Max = 24, Default = _0xF2B9.World.ClockTime, Rounding = 1, Flag =string.char(87,111,114,108,100,95,84,105,109,101), Callback = function(v) _0xF2B9.World.ClockTime = v; _0x2031() end })local _0xCF5E = _0xD82E:Tab({ Title =string.char(77,105,115,99,101,108,108,97,110,101,111,117,115), Icon =string.char(108,97,121,101,114,115), Columns = 2 })
+local _0x7A09 = _0xCF5E:Section({ Title =string.char(72,85,68,32,38,32,78,111,116,105,102,105,99,97,116,105,111,110,115)})
+_0x7A09:Toggle({ Title =string.char(78,111,116,105,102,105,99,97,116,105,111,110,115), Default = _0xF2B9.Misc.Notifications, Flag =string.char(77,105,115,99,95,78,111,116,105,102,121), Callback = function(v) _0xF2B9.Misc.Notifications = v end })
+_0x7A09:Toggle({ Title =string.char(87,97,116,101,114,109,97,114,107), Default = _0xF2B9.Misc.Watermark, Flag =string.char(77,105,115,99,95,87,77), Callback = function(v) _0xF2B9.Misc.Watermark = v end })
+_0x7A09:Toggle({ Title =string.char(75,101,121,98,105,110,100,32,76,105,115,116), Default = _0xF2B9.Misc.KeybindList, Flag =string.char(77,105,115,99,95,75,66), Callback = function(v) _0xF2B9.Misc.KeybindList = v end })
+_0x7A09:Toggle({ Title =string.char(72,85,68,32,80,97,110,101,108), Default = _0xF2B9.Misc.HUDPanel, Flag =string.char(77,105,115,99,95,72,85,68), Callback = function(v) _0xF2B9.Misc.HUDPanel = v end })
+local _0xE4B7 = _0xCF5E:Section({ Title =string.char(73,110,116,101,114,102,97,99,101,32,67,111,110,116,114,111,108,115)})
+_0xE4B7:Slider({ Title =string.char(73,110,116,101,114,102,97,99,101,32,83,99,97,108,101), Min = 0.75, Max = 1.25, Default = _0xF2B9.Misc.InterfaceScale, Rounding = 2, Flag =string.char(77,105,115,99,95,83,99,97,108,101), Callback = function(v) _0xF2B9.Misc.InterfaceScale = v end })
+_0xE4B7:Slider({ Title =string.char(73,110,116,101,114,102,97,99,101,32,84,114,97,110,115,112,97,114,101,110,99,121), Min = 0, Max = 0.5, Default = _0xF2B9.Misc.InterfaceTransparency, Rounding = 2, Flag =string.char(77,105,115,99,95,84,114,97,110,115), Callback = function(v) _0xF2B9.Misc.InterfaceTransparency = v end })
+_0xE4B7:Input({ Title =string.char(67,117,115,116,111,109,32,85,115,101,114,110,97,109,101,32,68,105,115,112,108,97,121), Default = _0xF2B9.Misc.CustomUsername, Placeholder =string.char(69,110,116,101,114,32,100,105,115,112,108,97,121,32,110,97,109,101,46,46,46), Callback = function(txt) _0xF2B9.Misc.CustomUsername = txt; _0x4384(string.char(80,114,111,102,105,108,101),string.char(68,105,115,112,108,97,121,32,110,97,109,101,32,117,112,100,97,116,101,100,32,116,111,32).. txt,string.char(73,110,102,111)) end })
+_0xE4B7:Button({ Title =string.char(82,101,115,101,116,32,73,110,116,101,114,102,97,99,101,32,83,101,116,116,105,110,103,115), Callback = function() _0xF2B9.Misc.InterfaceScale = 1.0; _0xF2B9.Misc.InterfaceTransparency = 0.08; _0x4384(string.char(73,110,116,101,114,102,97,99,101),string.char(73,110,116,101,114,102,97,99,101,32,115,101,116,116,105,110,103,115,32,114,101,115,101,116,46),string.char(83,117,99,99,101,115,115)) end })local _0x4E1C = _0xD82E:Tab({ Title =string.char(83,101,116,116,105,110,103,115), Icon =string.char(115,101,116,116,105,110,103,115), Columns = 2 })
+local _0x403A = _0x4E1C:Section({ Title =string.char(84,104,101,109,101,32,38,32,65,112,112,101,97,114,97,110,99,101)})
+_0x403A:Dropdown({ Title =string.char(84,104,101,109,101,32,83,101,108,101,99,116,111,114), Values = {string.char(83,97,112,112,104,105,114,101),string.char(68,97,114,107),string.char(77,105,100,110,105,103,104,116),string.char(65,109,101,116,104,121,115,116)}, Default = _0xF2B9.Settings.Theme, Flag =string.char(83,101,116,95,84,104,101,109,101), Callback = function(v) _0xF2B9.Settings.Theme = v; if _0xD82E.SetTheme then pcall(function() _0xD82E:SetTheme(v) end) end end })
+_0x403A:ColorPicker({ Title =string.char(65,99,99,101,110,116,32,67,111,108,111,114), Default = _0xF2B9.Settings.AccentColor, Flag =string.char(83,101,116,95,65,99,99,101,110,116), Callback = function(c) _0xF2B9.Settings.AccentColor = c end })
+_0x403A:Dropdown({ Title =string.char(70,111,110,116,32,83,101,108,101,99,116,111,114), Values = {string.char(78,117,110,105,116,111),string.char(71,111,116,104,97,109),string.char(82,111,98,111,116,111),string.char(83,111,117,114,99,101,83,97,110,115)}, Default = _0xF2B9.Settings.Font, Flag =string.char(83,101,116,95,70,111,110,116), Callback = function(v) _0xF2B9.Settings.Font = v end })
+_0x403A:Slider({ Title =string.char(87,105,110,100,111,119,32,84,114,97,110,115,112,97,114,101,110,99,121), Min = 0, Max = 0.4, Default = _0xF2B9.Settings.WindowTransparency, Rounding = 2, Flag =string.char(83,101,116,95,87,105,110,84,114,97,110,115), Callback = function(v) _0xF2B9.Settings.WindowTransparency = v end })
+_0x403A:Slider({ Title =string.char(67,111,114,110,101,114,32,82,97,100,105,117,115), Min = 4, Max = 16, Default = _0xF2B9.Settings.CornerRadius, Rounding = 0, Flag =string.char(83,101,116,95,67,111,114,110,101,114), Callback = function(v) _0xF2B9.Settings.CornerRadius = v end })
+local _0x1450 = _0x4E1C:Section({ Title =string.char(67,111,110,102,105,103,117,114,97,116,105,111,110,32,77,97,110,97,103,101,114)})
+_0x1450:Button({
+Title =string.char(69,120,112,111,114,116,32,67,111,110,102,105,103,117,114,97,116,105,111,110,32,40,74,83,79,78,41),
+Callback = function()
+local _0x7CDE = _0x780B()
+print(string.char(91,71,105,119,114,103,120,107,104,115,115,87,101,115,116,39,115,32,72,117,98,93,32,69,120,112,111,114,116,101,100,32,67,111,110,102,105,103,58,10).. _0x7CDE)
+_0x4384(string.char(67,111,110,102,105,103),string.char(67,111,110,102,105,103,117,114,97,116,105,111,110,32,112,114,105,110,116,101,100,32,116,111,32,99,111,110,115,111,108,101,32,40,70,57,41,46),string.char(83,117,99,99,101,115,115))
+end,
+})
+_0x1450:Input({
+Title =string.char(73,109,112,111,114,116,32,67,111,110,102,105,103,117,114,97,116,105,111,110,32,40,74,83,79,78,41),
+Default ="",
+Placeholder =string.char(80,97,115,116,101,32,74,83,79,78,32,115,116,114,105,110,103,46,46,46),
+Callback = function(txt)
+local _0xDBF8, _0xEF1F = _0x025B(txt)
+_0x4384(string.char(67,111,110,102,105,103), _0xEF1F, _0xDBF8 andstring.char(83,117,99,99,101,115,115)orstring.char(69,114,114,111,114))
+end,
+})local _0x583B = _0xD82E:Tab({ Title =string.char(65,98,111,117,116), Icon =string.char(105,110,102,111), Columns = 1 })
+local _0x49FA = _0x583B:Section({ Title =string.char(72,117,98,32,73,110,102,111,114,109,97,116,105,111,110)})
+_0x49FA:Paragraph({
+Title =string.char(71,105,119,114,103,120,107,104,115,115,87,101,115,116,39,115,32,72,117,98),
+Content =string.char(86,101,114,115,105,111,110,58,32,49,46,48,46,48,10,71,97,109,101,58,32,82,111,98,98,101,82,117,110,32,49,46,57,46,49,10,65,99,99,101,115,115,32,76,101,118,101,108,58,32,83,116,97,110,100,97,114,100,32,65,99,99,101,115,115,10,67,114,101,100,105,116,115,58,32,71,105,119,114,103,120,107,104,115,115,87,101,115,116,32,124,32,85,73,58,32,79,97,115,105,115,85,73,32,118,49,46,57,46,49),
+})
+local _0x6ADE
+local function _0x75DB()
+if _0x6ADE and _0x6ADE.Connected then _0x6ADE:Disconnect() end
+for _, c in ipairs(_0x1B8A.Connections) do if c.Connected then c:Disconnect() end end
+for _, c in ipairs(_0x8BA5.Connections) do if c.Connected then c:Disconnect() end end
+for model, _ in pairs(_0x1B8A.Entries) do _0x1B8A:RemoveEntry(model) end
+if _0x1B8A.Folder then _0x1B8A.Folder:Destroy() end
+if _0x1B8A.ScreenGui then _0x1B8A.ScreenGui:Destroy() end
+if _0x8BA5.Gui then _0x8BA5.Gui:Destroy() end
+_0x07CE(false)
+_0x3C64()
+if _0xD82E.Destroy then pcall(function() _0xD82E:Destroy() end) end
+end
+_0x49FA:Button({ Title =string.char(85,110,108,111,97,100,32,73,110,116,101,114,102,97,99,101), Callback = _0x75DB })local _0x4947 = 0
+local _0xA18A = os.clock()
+_0x6ADE = _0xF31B.RenderStepped:Connect(function()
+local _0xD497 = os.clock()if _0xD497 - _0x1B8A.LastUpdate >= math.max(0.01, _0xF2B9.ESP.RefreshInterval or 0.03) then
+_0x1B8A.LastUpdate = _0xD497
+_0x1B8A:Update()
+endlocal _0x5FE6 = _0xF2B9.Combat
+_0x8BA5.FOVFrame.Visible = _0x5FE6.ShowFOV and (_0x5FE6.AimbotEnabled or _0x5FE6.AimAssist)
+local _0x3E93 = (_0x5FE6.FOV or 120) * 2
+_0x8BA5.FOVFrame.Size = UDim2.fromOffset(_0x3E93, _0x3E93)
+_0x8BA5.FOVStroke.Color = _0x5FE6.FOVColor
+_0x8BA5.CrosshairFrame.Visible = _0x5FE6.CrosshairEnabled
+local _0x988B = _0x5FE6.CrosshairSize or 12
+local _0xD8AB = math.floor(_0x988B * 0.7)
+local _0xFD04 = 1 - math.clamp(_0x5FE6.CrosshairOpacity or 0.9, 0, 1)
+if #_0x8BA5.CrosshairLines == 4 then
+_0x8BA5.CrosshairLines[1].Position, _0x8BA5.CrosshairLines[1].Size = UDim2.new(0.5, 0, 0.5, -_0xD8AB), UDim2.fromOffset(2, _0x988B)
+_0x8BA5.CrosshairLines[2].Position, _0x8BA5.CrosshairLines[2].Size = UDim2.new(0.5, 0, 0.5, _0xD8AB), UDim2.fromOffset(2, _0x988B)
+_0x8BA5.CrosshairLines[3].Position, _0x8BA5.CrosshairLines[3].Size = UDim2.new(0.5, -_0xD8AB, 0.5, 0), UDim2.fromOffset(_0x988B, 2)
+_0x8BA5.CrosshairLines[4].Position, _0x8BA5.CrosshairLines[4].Size = UDim2.new(0.5, _0xD8AB, 0.5, 0), UDim2.fromOffset(_0x988B, 2)
+for _, _0x908B in ipairs(_0x8BA5.CrosshairLines) do
+_0x908B.BackgroundColor3 = _0x5FE6.CrosshairColor
+_0x908B.BackgroundTransparency = _0xFD04
+end
+end
+local _0x4850 = false
+if _0x5FE6.AimbotEnabled or _0x5FE6.AimAssist then
+if _0x5FE6.AimMode ==string.char(65,108,119,97,121,115)then
+_0x4850 = true
+elseif _0x5FE6.AimMode ==string.char(84,111,103,103,108,101)then
+_0x4850 = _0x8BA5.ToggleActive
+else
+local _0x53E9 = _0x5FE6.AimKey
+if _0xFFC6(_0x53E9) then
+_0x4850 = _0x57CA:IsKeyDown(_0x53E9)
+end
+end
+end
+local _0xA478, _0x41CB = _0x8BA5:FindTarget()
+_0x8BA5.CurrentTarget = _0xA478
+if _0x5FE6.TargetLockIndicator and (_0x5FE6.AimbotEnabled or _0x5FE6.AimAssist) and _0x41CB and _0x4AF4.CurrentCamera then
+local _0x88AE, _0x4B6F = _0x4AF4.CurrentCamera:WorldToViewportPoint(_0x41CB.Position)
+_0x8BA5.LockFrame.Visible = _0x4B6F
+if _0x4B6F then
+_0x8BA5.LockFrame.Position = UDim2.fromOffset(_0x88AE.X, _0x88AE.Y)
+end
+else
+_0x8BA5.LockFrame.Visible = false
+end
+if _0x4850 and _0x41CB and _0x4AF4.CurrentCamera then
+local _0x71C8 = _0x41CB.Position
+if _0x5FE6.Prediction then
+_0x71C8 = _0x71C8 + (_0x41CB.AssemblyLinearVelocity * (_0x5FE6.PredictionAmount or 0.12))
+end
+local _0x08F1 = CFrame.lookAt(_0x4AF4.CurrentCamera.CFrame.Position, _0x71C8)
+local _0xCC61 = _0x5FE6.AimbotEnabled and math.clamp(_0x5FE6.Smoothness or 0.25, 0.02, 1) or math.clamp(_0x5FE6.AimAssistStrength or 0.15, 0.02, 0.5)
+_0x4AF4.CurrentCamera.CFrame = _0x4AF4.CurrentCamera.CFrame:Lerp(_0x08F1, _0xCC61)
+end_0x4947 += 1
+if _0xD497 - _0xA18A >= 0.5 then
+local _0x6677 = math.floor(_0x4947 / (_0xD497 - _0xA18A))
+_0x4947 = 0
+_0xA18A = _0xD497
+local _0x75E9 = 0
 pcall(function()
-    if game.PlaceId and game.PlaceId > 0 then
-        local info = MarketplaceService:GetProductInfo(game.PlaceId)
-        if info and info.Name then gameName = info.Name end
-    end
-end)
-
-local avatarUrl = ""
-pcall(function()
-    if LocalPlayer then
-        avatarUrl = Players:GetUserThumbnailAsync(LocalPlayer.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150)
-    end
-end)
-
-local function shortJobId()
-    local jid = game.JobId
-    return (jid and jid ~= "") and (string.sub(jid, 1, 8) .. "...") or "Studio-Local"
+if _0x8C8E and _0x8C8E.GetNetworkPing then
+_0x75E9 = math.floor(_0x8C8E:GetNetworkPing() * 1000)
 end
-
---// 7. Create OasisUI Window
-local Window = OasisUI:CreateWindow({
-    Title = HubInfo.Name,
-    Subtitle = HubInfo.Subtitle,
-    Icon = "sparkles",
-    Folder = HubInfo.Folder,
-    Size = UDim2.fromOffset(800, 540),
-    MinSize = Vector2.new(560, 380),
-    SidebarWidth = 170,
-    ToggleKey = Enum.KeyCode.RightShift,
-    Theme = "Sapphire",
-    ThemeOverrides = {
-        Accent = Color3.fromRGB(99, 102, 241),
-        Background = Color3.fromRGB(11, 15, 26),
-    },
-    Profile = {
-        Name = LocalPlayer and LocalPlayer.Name or "Playername",
-        Subtitle = "Standard Access",
-        Avatar = avatarUrl,
-    },
-})
-
---// TAB 1: HOME
-local HomeTab = Window:Tab({ Title = "Home", Icon = "home", Columns = 2 })
-local WelcomeSec = HomeTab:Section({ Title = "Welcome" })
-WelcomeSec:Paragraph({
-    Title = "GiwrgxkhssWest's Hub",
-    Content = "Welcome to your Robber Run testing environment.\nProfile: " .. (LocalPlayer and LocalPlayer.Name or "Playername") .. " (Standard Access)",
-})
-WelcomeSec:Button({
-    Title = "Send Test Notification",
-    Callback = function()
-        notify("GiwrgxkhssWest's Hub", "System operational in Robber Run.", "Success")
-    end,
-})
-
-local SessionSec = HomeTab:Section({ Title = "Session & Server Info" })
-SessionSec:Label({ Title = "Username: " .. (LocalPlayer and LocalPlayer.Name or "Playername") })
-SessionSec:Label({ Title = "Game: " .. gameName })
-local playersLabel = SessionSec:Label({ Title = "Players: " .. #Players:GetPlayers() })
-SessionSec:Label({ Title = "Server JobId: " .. shortJobId() })
-local fpsLabel = SessionSec:Label({ Title = "FPS: Calculating..." })
-local pingLabel = SessionSec:Label({ Title = "Ping: Calculating..." })
-SessionSec:Label({ Title = string.format("Hub v%s | Framework v%s", HubInfo.Version, HubInfo.FrameworkVersion) })
-SessionSec:Label({ Title = "Date: " .. os.date("%Y-%m-%d %H:%M") })
-
---// TAB 2: ESP
-local ESPTab = Window:Tab({ Title = "ESP", Icon = "eye", Columns = 2 })
-local ESPPlayersSub = ESPTab:SubTab({ Title = "Players", Icon = "users" })
-local ESPMainSec = ESPPlayersSub:Section({ Title = "Player & NPC ESP" })
-ESPMainSec:Toggle({ Title = "Enable Player ESP", Default = State.ESP.Enabled, Flag = "ESP_Enabled", Callback = function(v) State.ESP.Enabled = v end })
-ESPMainSec:Toggle({ Title = "Target Studio Test Dummies / NPCs", Default = State.ESP.TargetTestDummies, Flag = "ESP_Dummies", Callback = function(v) State.ESP.TargetTestDummies = v end })
-ESPMainSec:Toggle({ Title = "Player Names", Default = State.ESP.Names, Flag = "ESP_Names", Callback = function(v) State.ESP.Names = v end })
-ESPMainSec:Toggle({ Title = "Display Username", Default = State.ESP.Username, Flag = "ESP_Username", Callback = function(v) State.ESP.Username = v end })
-ESPMainSec:Toggle({ Title = "Display DisplayName", Default = State.ESP.DisplayName, Flag = "ESP_DisplayName", Callback = function(v) State.ESP.DisplayName = v end })
-ESPMainSec:Toggle({ Title = "Player Distance (Studs)", Default = State.ESP.Distance, Flag = "ESP_Distance", Callback = function(v) State.ESP.Distance = v end })
-ESPMainSec:Toggle({ Title = "Highlight Players", Default = State.ESP.HighlightPlayers, Flag = "ESP_Highlight", Callback = function(v) State.ESP.HighlightPlayers = v end })
-
-local ESPExtraSec = ESPPlayersSub:Section({ Title = "Filters & Details" })
-ESPExtraSec:Toggle({ Title = "Player Boxes", Default = State.ESP.Boxes, Flag = "ESP_Boxes", Callback = function(v) State.ESP.Boxes = v end })
-ESPExtraSec:Toggle({ Title = "Corner Boxes", Default = State.ESP.CornerBoxes, Flag = "ESP_CornerBoxes", Callback = function(v) State.ESP.CornerBoxes = v end })
-ESPExtraSec:Toggle({ Title = "Display Equipment", Default = State.ESP.Equipment, Flag = "ESP_Equipment", Callback = function(v) State.ESP.Equipment = v end })
-ESPExtraSec:Toggle({ Title = "Display Player Status", Default = State.ESP.Status, Flag = "ESP_Status", Callback = function(v) State.ESP.Status = v end })
-ESPExtraSec:Toggle({ Title = "Team Check", Default = State.ESP.TeamCheck, Flag = "ESP_TeamCheck", Callback = function(v) State.ESP.TeamCheck = v end })
-ESPExtraSec:Toggle({ Title = "Show Teammates", Default = State.ESP.ShowTeammates, Flag = "ESP_ShowTeammates", Callback = function(v) State.ESP.ShowTeammates = v end })
-
-local ESPSkelSec = ESPTab:SubTab({ Title = "Skeleton", Icon = "bone" }):Section({ Title = "Skeleton & Head" })
-ESPSkelSec:Toggle({ Title = "Skeleton ESP", Default = State.ESP.Skeleton, Flag = "ESP_Skeleton", Callback = function(v) State.ESP.Skeleton = v end })
-ESPSkelSec:Toggle({ Title = "Head Circles", Default = State.ESP.HeadCircles, Flag = "ESP_HeadCircles", Callback = function(v) State.ESP.HeadCircles = v end })
-ESPSkelSec:ColorPicker({ Title = "Skeleton Color", Default = State.ESP.Colors.Skeleton, Flag = "ESP_SkelCol", Callback = function(c) State.ESP.Colors.Skeleton = c end })
-
-local ESPTracerSec = ESPTab:SubTab({ Title = "Tracers", Icon = "move-up-right" }):Section({ Title = "Tracer Settings" })
-ESPTracerSec:Toggle({ Title = "Player Tracers", Default = State.ESP.Tracers, Flag = "ESP_Tracers", Callback = function(v) State.ESP.Tracers = v end })
-ESPTracerSec:ColorPicker({ Title = "Tracer Color", Default = State.ESP.Colors.Tracer, Flag = "ESP_TracerCol", Callback = function(c) State.ESP.Colors.Tracer = c end })
-
-local ESPHealthSec = ESPTab:SubTab({ Title = "Health", Icon = "heart" }):Section({ Title = "Health Display" })
-ESPHealthSec:Toggle({ Title = "Player Health", Default = State.ESP.Health, Flag = "ESP_Health", Callback = function(v) State.ESP.Health = v end })
-ESPHealthSec:Toggle({ Title = "Health Bars", Default = State.ESP.HealthBars, Flag = "ESP_HealthBars", Callback = function(v) State.ESP.HealthBars = v end })
-ESPHealthSec:Toggle({ Title = "Health Percentage", Default = State.ESP.HealthPercent, Flag = "ESP_HealthPct", Callback = function(v) State.ESP.HealthPercent = v end })
-
-local ESPCustomSec = ESPTab:SubTab({ Title = "Customization", Icon = "palette" }):Section({ Title = "Appearance & Performance" })
-ESPCustomSec:Toggle({ Title = "Rainbow ESP", Default = State.ESP.Rainbow, Flag = "ESP_Rainbow", Callback = function(v) State.ESP.Rainbow = v end })
-ESPCustomSec:Dropdown({ Title = "ESP Style", Values = { "2D Box", "Corner Box", "Highlight Only" }, Default = State.ESP.Style, Flag = "ESP_Style", Callback = function(v) State.ESP.Style = v end })
-ESPCustomSec:ColorPicker({ Title = "ESP Color", Default = State.ESP.Colors.ESP, Flag = "ESP_Color", Callback = function(c) State.ESP.Colors.ESP = c end })
-ESPCustomSec:ColorPicker({ Title = "Text Color", Default = State.ESP.Colors.Text, Flag = "ESP_TextCol", Callback = function(c) State.ESP.Colors.Text = c end })
-ESPCustomSec:ColorPicker({ Title = "Box Color", Default = State.ESP.Colors.Box, Flag = "ESP_BoxCol", Callback = function(c) State.ESP.Colors.Box = c end })
-ESPCustomSec:Slider({ Title = "Maximum ESP Distance", Min = 50, Max = 2000, Default = State.ESP.MaxDistance, Rounding = 0, Flag = "ESP_MaxDist", Callback = function(v) State.ESP.MaxDistance = v end })
-ESPCustomSec:Slider({ Title = "ESP Text Size", Min = 10, Max = 24, Default = State.ESP.TextSize, Rounding = 0, Flag = "ESP_TextSize", Callback = function(v) State.ESP.TextSize = v end })
-ESPCustomSec:Slider({ Title = "ESP Transparency", Min = 0, Max = 1, Default = State.ESP.Transparency, Rounding = 2, Flag = "ESP_Trans", Callback = function(v) State.ESP.Transparency = v end })
-ESPCustomSec:Slider({ Title = "Refresh Interval (s)", Min = 0.01, Max = 0.5, Default = State.ESP.RefreshInterval, Rounding = 2, Flag = "ESP_Refresh", Callback = function(v) State.ESP.RefreshInterval = v end })
-
---// TAB 3: COMBAT
-local CombatTab = Window:Tab({ Title = "Combat", Icon = "crosshair", Columns = 2 })
-local AimbotSec = CombatTab:SubTab({ Title = "Aimbot", Icon = "target" }):Section({ Title = "Aimbot Settings (Studio Test)" })
-AimbotSec:Toggle({ Title = "Enable Aimbot", Default = State.Combat.AimbotEnabled, Flag = "Combat_Aimbot", Callback = function(v) State.Combat.AimbotEnabled = v end })
-AimbotSec:Keybind({ Title = "Aim Keybind", Default = State.Combat.AimKey, Flag = "Combat_AimKey", Callback = function(k) if isKeyCode(k) then State.Combat.AimKey = k end end })
-AimbotSec:Dropdown({ Title = "Aim Mode", Values = { "Hold", "Toggle", "Always" }, Default = State.Combat.AimMode, Flag = "Combat_AimMode", Callback = function(v) State.Combat.AimMode = v end })
-AimbotSec:Dropdown({ Title = "Target Selection", Values = { "Nearest to Crosshair", "Closest Distance" }, Default = State.Combat.TargetSelection, Flag = "Combat_Sel", Callback = function(v) State.Combat.TargetSelection = v end })
-AimbotSec:Dropdown({ Title = "Target Part", Values = { "Head", "HumanoidRootPart", "UpperTorso" }, Default = State.Combat.TargetPart, Flag = "Combat_Part", Callback = function(v) State.Combat.TargetPart = v end })
-AimbotSec:Slider({ Title = "Smoothness", Min = 0.05, Max = 1, Default = State.Combat.Smoothness, Rounding = 2, Flag = "Combat_Smooth", Callback = function(v) State.Combat.Smoothness = v end })
-local TargetPreviewLabel = AimbotSec:Label({ Title = "Target: None" })
-
-local AimAssistSec = CombatTab:SubTab({ Title = "Aim Assist", Icon = "compass" }):Section({ Title = "Assist & Sensitivity" })
-AimAssistSec:Toggle({ Title = "Enable Aim Assist", Default = State.Combat.AimAssist, Flag = "Combat_Assist", Callback = function(v) State.Combat.AimAssist = v end })
-AimAssistSec:Slider({ Title = "Assist Strength", Min = 0.05, Max = 0.5, Default = State.Combat.AimAssistStrength, Rounding = 2, Flag = "Combat_AssistStr", Callback = function(v) State.Combat.AimAssistStrength = v end })
-AimAssistSec:Toggle({ Title = "Recoil Preview", Default = State.Combat.RecoilPreview, Flag = "Combat_Recoil", Callback = function(v) State.Combat.RecoilPreview = v end })
-AimAssistSec:Slider({ Title = "Sensitivity", Min = 0.1, Max = 3.0, Default = State.Combat.Sensitivity, Rounding = 2, Flag = "Combat_Sens", Callback = function(v) State.Combat.Sensitivity = v end })
-
-local FOVSec = CombatTab:SubTab({ Title = "FOV", Icon = "circle" }):Section({ Title = "FOV Circle" })
-FOVSec:Toggle({ Title = "Show FOV Circle", Default = State.Combat.ShowFOV, Flag = "Combat_ShowFOV", Callback = function(v) State.Combat.ShowFOV = v end })
-FOVSec:Slider({ Title = "FOV Radius", Min = 20, Max = 400, Default = State.Combat.FOV, Rounding = 0, Flag = "Combat_FOV", Callback = function(v) State.Combat.FOV = v end })
-FOVSec:ColorPicker({ Title = "FOV Color", Default = State.Combat.FOVColor, Flag = "Combat_FOVCol", Callback = function(c) State.Combat.FOVColor = c end })
-
-local CrosshairSec = CombatTab:SubTab({ Title = "Crosshair", Icon = "plus" }):Section({ Title = "Custom Crosshair" })
-CrosshairSec:Toggle({ Title = "Enable Crosshair", Default = State.Combat.CrosshairEnabled, Flag = "Combat_Crosshair", Callback = function(v) State.Combat.CrosshairEnabled = v end })
-CrosshairSec:Slider({ Title = "Crosshair Size", Min = 4, Max = 30, Default = State.Combat.CrosshairSize, Rounding = 0, Flag = "Combat_CHSize", Callback = function(v) State.Combat.CrosshairSize = v end })
-CrosshairSec:ColorPicker({ Title = "Crosshair Color", Default = State.Combat.CrosshairColor, Flag = "Combat_CHCol", Callback = function(c) State.Combat.CrosshairColor = c end })
-CrosshairSec:Slider({ Title = "Crosshair Opacity", Min = 0.1, Max = 1, Default = State.Combat.CrosshairOpacity, Rounding = 2, Flag = "Combat_CHOp", Callback = function(v) State.Combat.CrosshairOpacity = v end })
-
-local CombatAdvSec = CombatTab:SubTab({ Title = "Advanced", Icon = "sliders" }):Section({ Title = "Checks & Prediction" })
-CombatAdvSec:Toggle({ Title = "Prediction", Default = State.Combat.Prediction, Flag = "Combat_Pred", Callback = function(v) State.Combat.Prediction = v end })
-CombatAdvSec:Slider({ Title = "Maximum Aim Distance", Min = 50, Max = 1500, Default = State.Combat.MaxDistance, Rounding = 0, Flag = "Combat_MaxDist", Callback = function(v) State.Combat.MaxDistance = v end })
-CombatAdvSec:Toggle({ Title = "Visibility Check", Default = State.Combat.VisibilityCheck, Flag = "Combat_Vis", Callback = function(v) State.Combat.VisibilityCheck = v end })
-CombatAdvSec:Toggle({ Title = "Team Check", Default = State.Combat.TeamCheck, Flag = "Combat_Team", Callback = function(v) State.Combat.TeamCheck = v end })
-CombatAdvSec:Toggle({ Title = "Target Lock Indicator", Default = State.Combat.TargetLockIndicator, Flag = "Combat_Lock", Callback = function(v) State.Combat.TargetLockIndicator = v end })
-
---// TAB 4: PLAYER
-local PlayerTab = Window:Tab({ Title = "Player", Icon = "user", Columns = 2 })
-local PlayerInfoSec = PlayerTab:Section({ Title = "Character Status" })
-local charStatusLabel = PlayerInfoSec:Label({ Title = "Status: Alive" })
-local charHealthLabel = PlayerInfoSec:Label({ Title = "Health: 100 / 100" })
-local charPosLabel = PlayerInfoSec:Label({ Title = "Position: 0, 0, 0" })
-PlayerInfoSec:Button({
-    Title = "Reset Character (Test)",
-    Callback = function()
-        local hum = LocalPlayer and LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
-        if hum then
-            hum.Health = 0
-            notify("Player", "Character reset triggered.", "Info")
-        end
-    end,
-})
-
-local MovementSec = PlayerTab:Section({ Title = "Movement Preview" })
-MovementSec:Toggle({ Title = "Apply Movement Settings", Default = State.Player.ApplyMovement, Flag = "Player_Apply", Callback = function(v) State.Player.ApplyMovement = v; if v then applyMovement() end end })
-MovementSec:Slider({ Title = "WalkSpeed Preview", Min = 8, Max = 100, Default = State.Player.WalkSpeed, Rounding = 0, Flag = "Player_WS", Callback = function(v) State.Player.WalkSpeed = v; if State.Player.ApplyMovement then applyMovement() end end })
-MovementSec:Slider({ Title = "JumpPower Preview", Min = 20, Max = 200, Default = State.Player.JumpPower, Rounding = 0, Flag = "Player_JP", Callback = function(v) State.Player.JumpPower = v; if State.Player.ApplyMovement then applyMovement() end end })
-MovementSec:Slider({ Title = "Field of View Preview", Min = 40, Max = 120, Default = State.Player.FieldOfView, Rounding = 0, Flag = "Player_FOV", Callback = function(v) State.Player.FieldOfView = v; if State.Player.ApplyMovement then applyMovement() end end })
-
---// TAB 5: WORLD
-local WorldTab = Window:Tab({ Title = "World", Icon = "globe", Columns = 2 })
-local WorldInfoSec = WorldTab:Section({ Title = "World & Map Info" })
-WorldInfoSec:Label({ Title = string.format("Workspace Children: %d", #Workspace:GetChildren()) })
-WorldInfoSec:Toggle({ Title = "Object Highlighting Preview", Default = State.World.HighlightObjects, Flag = "World_HL", Callback = function(v) State.World.HighlightObjects = v; toggleObjectHighlights(v) end })
-WorldInfoSec:Toggle({ Title = "Distance Display", Default = State.World.ShowObjectDistance, Flag = "World_Dist", Callback = function(v) State.World.ShowObjectDistance = v end })
-
-local LightingSec = WorldTab:Section({ Title = "Lighting Preview" })
-LightingSec:Toggle({ Title = "Apply Lighting Preview", Default = State.World.ApplyLighting, Flag = "World_Apply", Callback = function(v) State.World.ApplyLighting = v; if v then applyLighting() else restoreLighting() end end })
-LightingSec:ColorPicker({ Title = "Ambient Color", Default = State.World.Ambient, Flag = "World_Amb", Callback = function(c) State.World.Ambient = c; applyLighting() end })
-LightingSec:Slider({ Title = "Brightness Preview", Min = 0, Max = 10, Default = State.World.Brightness, Rounding = 1, Flag = "World_Bright", Callback = function(v) State.World.Brightness = v; applyLighting() end })
-LightingSec:Slider({ Title = "Time-of-Day Preview", Min = 0, Max = 24, Default = State.World.ClockTime, Rounding = 1, Flag = "World_Time", Callback = function(v) State.World.ClockTime = v; applyLighting() end })
-
---// TAB 6: MISCELLANEOUS
-local MiscTab = Window:Tab({ Title = "Miscellaneous", Icon = "layers", Columns = 2 })
-local MiscUISec = MiscTab:Section({ Title = "HUD & Notifications" })
-MiscUISec:Toggle({ Title = "Notifications", Default = State.Misc.Notifications, Flag = "Misc_Notify", Callback = function(v) State.Misc.Notifications = v end })
-MiscUISec:Toggle({ Title = "Watermark", Default = State.Misc.Watermark, Flag = "Misc_WM", Callback = function(v) State.Misc.Watermark = v end })
-MiscUISec:Toggle({ Title = "Keybind List", Default = State.Misc.KeybindList, Flag = "Misc_KB", Callback = function(v) State.Misc.KeybindList = v end })
-MiscUISec:Toggle({ Title = "HUD Panel", Default = State.Misc.HUDPanel, Flag = "Misc_HUD", Callback = function(v) State.Misc.HUDPanel = v end })
-
-local MiscCtrlSec = MiscTab:Section({ Title = "Interface Controls" })
-MiscCtrlSec:Slider({ Title = "Interface Scale", Min = 0.75, Max = 1.25, Default = State.Misc.InterfaceScale, Rounding = 2, Flag = "Misc_Scale", Callback = function(v) State.Misc.InterfaceScale = v end })
-MiscCtrlSec:Slider({ Title = "Interface Transparency", Min = 0, Max = 0.5, Default = State.Misc.InterfaceTransparency, Rounding = 2, Flag = "Misc_Trans", Callback = function(v) State.Misc.InterfaceTransparency = v end })
-MiscCtrlSec:Input({ Title = "Custom Username Display", Default = State.Misc.CustomUsername, Placeholder = "Enter display name...", Callback = function(txt) State.Misc.CustomUsername = txt; notify("Profile", "Display name updated to " .. txt, "Info") end })
-MiscCtrlSec:Button({ Title = "Reset Interface Settings", Callback = function() State.Misc.InterfaceScale = 1.0; State.Misc.InterfaceTransparency = 0.08; notify("Interface", "Interface settings reset.", "Success") end })
-
---// TAB 7: SETTINGS
-local SettingsTab = Window:Tab({ Title = "Settings", Icon = "settings", Columns = 2 })
-local ThemeSec = SettingsTab:Section({ Title = "Theme & Appearance" })
-ThemeSec:Dropdown({ Title = "Theme Selector", Values = { "Sapphire", "Dark", "Midnight", "Amethyst" }, Default = State.Settings.Theme, Flag = "Set_Theme", Callback = function(v) State.Settings.Theme = v; if Window.SetTheme then pcall(function() Window:SetTheme(v) end) end end })
-ThemeSec:ColorPicker({ Title = "Accent Color", Default = State.Settings.AccentColor, Flag = "Set_Accent", Callback = function(c) State.Settings.AccentColor = c end })
-ThemeSec:Dropdown({ Title = "Font Selector", Values = { "Nunito", "Gotham", "Roboto", "SourceSans" }, Default = State.Settings.Font, Flag = "Set_Font", Callback = function(v) State.Settings.Font = v end })
-ThemeSec:Slider({ Title = "Window Transparency", Min = 0, Max = 0.4, Default = State.Settings.WindowTransparency, Rounding = 2, Flag = "Set_WinTrans", Callback = function(v) State.Settings.WindowTransparency = v end })
-ThemeSec:Slider({ Title = "Corner Radius", Min = 4, Max = 16, Default = State.Settings.CornerRadius, Rounding = 0, Flag = "Set_Corner", Callback = function(v) State.Settings.CornerRadius = v end })
-
-local ConfigSec = SettingsTab:Section({ Title = "Configuration Manager" })
-ConfigSec:Button({
-    Title = "Export Configuration (JSON)",
-    Callback = function()
-        local exported = exportConfigJSON()
-        print("[GiwrgxkhssWest's Hub] Exported Config:\n" .. exported)
-        notify("Config", "Configuration printed to console (F9).", "Success")
-    end,
-})
-ConfigSec:Input({
-    Title = "Import Configuration (JSON)",
-    Default = "",
-    Placeholder = "Paste JSON string...",
-    Callback = function(txt)
-        local ok, msg = importConfigJSON(txt)
-        notify("Config", msg, ok and "Success" or "Error")
-    end,
-})
-
---// TAB 8: ABOUT
-local AboutTab = Window:Tab({ Title = "About", Icon = "info", Columns = 1 })
-local AboutSec = AboutTab:Section({ Title = "Hub Information" })
-AboutSec:Paragraph({
-    Title = "GiwrgxkhssWest's Hub",
-    Content = "Version: 1.0.0\nGame: RobbeRun 1.9.1\nAccess Level: Standard Access\nCredits: GiwrgxkhssWest | UI: OasisUI v1.9.1",
-})
-
-local MainLoopConn
-local function UnloadHub()
-    if MainLoopConn and MainLoopConn.Connected then MainLoopConn:Disconnect() end
-    for _, c in ipairs(ESP.Connections) do if c.Connected then c:Disconnect() end end
-    for _, c in ipairs(Combat.Connections) do if c.Connected then c:Disconnect() end end
-    for model, _ in pairs(ESP.Entries) do ESP:RemoveEntry(model) end
-    if ESP.Folder then ESP.Folder:Destroy() end
-    if ESP.ScreenGui then ESP.ScreenGui:Destroy() end
-    if Combat.Gui then Combat.Gui:Destroy() end
-    toggleObjectHighlights(false)
-    restoreLighting()
-    if Window.Destroy then pcall(function() Window:Destroy() end) end
-end
-
-AboutSec:Button({ Title = "Unload Interface", Callback = UnloadHub })
-
---// 8. Unified RenderStepped Loop (ESP + Combat + Live Dashboard)
-local frameCount = 0
-local lastFpsTime = os.clock()
-
-MainLoopConn = RunService.RenderStepped:Connect(function()
-    local now = os.clock()
-
-    -- ESP Update
-    if now - ESP.LastUpdate >= math.max(0.01, State.ESP.RefreshInterval or 0.03) then
-        ESP.LastUpdate = now
-        ESP:Update()
-    end
-
-    -- Combat FOV & Crosshair
-    local cCfg = State.Combat
-    Combat.FOVFrame.Visible = cCfg.ShowFOV and (cCfg.AimbotEnabled or cCfg.AimAssist)
-    local diam = (cCfg.FOV or 120) * 2
-    Combat.FOVFrame.Size = UDim2.fromOffset(diam, diam)
-    Combat.FOVStroke.Color = cCfg.FOVColor
-
-    Combat.CrosshairFrame.Visible = cCfg.CrosshairEnabled
-    local chSize = cCfg.CrosshairSize or 12
-    local chOff = math.floor(chSize * 0.7)
-    local chAlpha = 1 - math.clamp(cCfg.CrosshairOpacity or 0.9, 0, 1)
-    if #Combat.CrosshairLines == 4 then
-        Combat.CrosshairLines[1].Position, Combat.CrosshairLines[1].Size = UDim2.new(0.5, 0, 0.5, -chOff), UDim2.fromOffset(2, chSize)
-        Combat.CrosshairLines[2].Position, Combat.CrosshairLines[2].Size = UDim2.new(0.5, 0, 0.5, chOff), UDim2.fromOffset(2, chSize)
-        Combat.CrosshairLines[3].Position, Combat.CrosshairLines[3].Size = UDim2.new(0.5, -chOff, 0.5, 0), UDim2.fromOffset(chSize, 2)
-        Combat.CrosshairLines[4].Position, Combat.CrosshairLines[4].Size = UDim2.new(0.5, chOff, 0.5, 0), UDim2.fromOffset(chSize, 2)
-        for _, line in ipairs(Combat.CrosshairLines) do
-            line.BackgroundColor3 = cCfg.CrosshairColor
-            line.BackgroundTransparency = chAlpha
-        end
-    end
-
-    local isAimActive = false
-    if cCfg.AimbotEnabled or cCfg.AimAssist then
-        if cCfg.AimMode == "Always" then
-            isAimActive = true
-        elseif cCfg.AimMode == "Toggle" then
-            isAimActive = Combat.ToggleActive
-        else
-            local aimKey = cCfg.AimKey
-            if isKeyCode(aimKey) then
-                isAimActive = UserInputService:IsKeyDown(aimKey)
-            end
-        end
-    end
-
-    local tModel, tPart = Combat:FindTarget()
-    Combat.CurrentTarget = tModel
-    if cCfg.TargetLockIndicator and (cCfg.AimbotEnabled or cCfg.AimAssist) and tPart and Workspace.CurrentCamera then
-        local lPos, lOn = Workspace.CurrentCamera:WorldToViewportPoint(tPart.Position)
-        Combat.LockFrame.Visible = lOn
-        if lOn then
-            Combat.LockFrame.Position = UDim2.fromOffset(lPos.X, lPos.Y)
-        end
-    else
-        Combat.LockFrame.Visible = false
-    end
-    if isAimActive and tPart and Workspace.CurrentCamera then
-        local aimPos = tPart.Position
-        if cCfg.Prediction then
-            aimPos = aimPos + (tPart.AssemblyLinearVelocity * (cCfg.PredictionAmount or 0.12))
-        end
-        local targetCF = CFrame.lookAt(Workspace.CurrentCamera.CFrame.Position, aimPos)
-        local alpha = cCfg.AimbotEnabled and math.clamp(cCfg.Smoothness or 0.25, 0.02, 1) or math.clamp(cCfg.AimAssistStrength or 0.15, 0.02, 0.5)
-        Workspace.CurrentCamera.CFrame = Workspace.CurrentCamera.CFrame:Lerp(targetCF, alpha)
-    end
-
-    -- Dashboard & Character Stats (0.5s interval)
-    frameCount += 1
-    if now - lastFpsTime >= 0.5 then
-        local fps = math.floor(frameCount / (now - lastFpsTime))
-        frameCount = 0
-        lastFpsTime = now
-
-        local ping = 0
-        pcall(function()
-            if LocalPlayer and LocalPlayer.GetNetworkPing then
-                ping = math.floor(LocalPlayer:GetNetworkPing() * 1000)
-            end
-        end)
-
-        fpsLabel:SetTitle("FPS: " .. tostring(fps))
-        pingLabel:SetTitle("Ping: " .. tostring(ping) .. " ms")
-        playersLabel:SetTitle("Players: " .. tostring(#Players:GetPlayers()))
-
-        if Combat.CurrentTarget and Combat.CurrentTarget.Parent then
-            local tHum = Combat.CurrentTarget:FindFirstChildOfClass("Humanoid")
-            TargetPreviewLabel:SetTitle(string.format("Target: %s (HP: %d)", Combat.CurrentTarget.Name, tHum and math.floor(tHum.Health) or 0))
-        else
-            TargetPreviewLabel:SetTitle("Target: None")
-        end
-
-        local char = LocalPlayer and LocalPlayer.Character
-        local hum = char and char:FindFirstChildOfClass("Humanoid")
-        local root = char and char:FindFirstChild("HumanoidRootPart")
-        charStatusLabel:SetTitle("Status: " .. ((hum and hum.Health > 0) and "Alive" or "Downed"))
-        charHealthLabel:SetTitle(string.format("Health: %d / %d", hum and math.floor(hum.Health) or 0, hum and math.floor(hum.MaxHealth) or 0))
-        charPosLabel:SetTitle(root and string.format("Position: %.1f, %.1f, %.1f", root.Position.X, root.Position.Y, root.Position.Z) or "Position: N/A")
-    end
 end)
-
-notify("GiwrgxkhssWest's Hub", "Loaded successfully for Robber Run!", "Success")
+_0x1EC5:SetTitle(string.char(70,80,83,58,32).. tostring(_0x6677))
+_0xDF2A:SetTitle(string.char(80,105,110,103,58,32).. tostring(_0x75E9) ..string.char(32,109,115))
+_0x8170:SetTitle(string.char(80,108,97,121,101,114,115,58,32).. tostring(#_0x959E:GetPlayers()))
+if _0x8BA5.CurrentTarget and _0x8BA5.CurrentTarget.Parent then
+local _0x4AF2 = _0x8BA5.CurrentTarget:FindFirstChildOfClass(string.char(72,117,109,97,110,111,105,100))
+_0x3B34:SetTitle(string.format(string.char(84,97,114,103,101,116,58,32,37,115,32,40,72,80,58,32,37,100,41), _0x8BA5.CurrentTarget.Name, _0x4AF2 and math.floor(_0x4AF2.Health) or 0))
+else
+_0x3B34:SetTitle(string.char(84,97,114,103,101,116,58,32,78,111,110,101))
+end
+local _0x8972 = _0x8C8E and _0x8C8E.Character
+local _0x8369 = _0x8972 and _0x8972:FindFirstChildOfClass(string.char(72,117,109,97,110,111,105,100))
+local _0x3B5D = _0x8972 and _0x8972:FindFirstChild(string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116))
+_0x2471:SetTitle(string.char(83,116,97,116,117,115,58,32).. ((_0x8369 and _0x8369.Health > 0) andstring.char(65,108,105,118,101)orstring.char(68,111,119,110,101,100)))
+_0x562E:SetTitle(string.format(string.char(72,101,97,108,116,104,58,32,37,100,32,47,32,37,100), _0x8369 and math.floor(_0x8369.Health) or 0, _0x8369 and math.floor(_0x8369.MaxHealth) or 0))
+_0xDF93:SetTitle(_0x3B5D and string.format(string.char(80,111,115,105,116,105,111,110,58,32,37,46,49,102,44,32,37,46,49,102,44,32,37,46,49,102), _0x3B5D.Position.X, _0x3B5D.Position.Y, _0x3B5D.Position.Z) orstring.char(80,111,115,105,116,105,111,110,58,32,78,47,65))
+end
+end)
+_0x4384(string.char(71,105,119,114,103,120,107,104,115,115,87,101,115,116,39,115,32,72,117,98),string.char(76,111,97,100,101,100,32,115,117,99,99,101,115,115,102,117,108,108,121,32,102,111,114,32,82,111,98,98,101,114,32,82,117,110,33),string.char(83,117,99,99,101,115,115))
